@@ -52,6 +52,16 @@ def test_each_rule_catches_its_case(ready, change, message):
     assert any(message in error for error in errors_for(ready, change))
 
 
+def test_flagged_work_is_not_also_given_out(ready):
+    """What the first eval showed: a flag on T-304, and a task to fix T-304."""
+
+    def add_fix(plan):
+        fix = {**plan["tasks"][2], "title": "Correct the phone number on the storm page"}
+        plan["tasks"].append({**fix, "source_ids": ["deliverable:T-304"]})
+
+    assert ["which you flagged" in error for error in errors_for(ready, add_fix)] == [True]
+
+
 def test_a_source_must_be_opened_before_it_is_cited(workspace):
     rooftop = workspace()
     for name, arguments in ROOFTOP_READS[1:]:  # everything except the email

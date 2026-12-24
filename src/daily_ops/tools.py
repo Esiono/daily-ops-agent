@@ -2,6 +2,9 @@
 
 There is no client parameter: the workspace is built for one client, so the model has no way
 to ask for another one.
+
+The tools don't use strict mode: for some models the plan's schema is too large to compile.
+Our code checks every input instead, here for the read tools and in agent.py for the plan.
 """
 
 import json
@@ -153,6 +156,8 @@ class ClientWorkspace:
         """Run one read tool. Returns the text for Claude, and whether it is an error."""
         if name not in READ_TOOL_NAMES:
             return f"There is no tool named {name!r}.", True
+        if not all(isinstance(value, str) for value in arguments.values()):
+            return f"Wrong arguments for {name}: every value must be text.", True
         try:
             result = getattr(self, name)(**arguments)
         except SourceUnavailable as error:
@@ -167,7 +172,6 @@ def _tool(name: str, description: str, argument: str = "", argument_help: str = 
     return {
         "name": name,
         "description": description,
-        "strict": True,
         "input_schema": {
             "type": "object",
             "properties": properties,
@@ -196,6 +200,5 @@ SUBMIT_TOOL = {
     "name": "submit_plan",
     "description": "Hand in the finished plan for this client. It is checked by code; if there "
     "are errors you get them back and can hand it in once more.",
-    "strict": True,
     "input_schema": Plan.model_json_schema(),
 }

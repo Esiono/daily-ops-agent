@@ -11,6 +11,7 @@ def validate(plan: Plan, workspace: ClientWorkspace) -> list[str]:
         *check_sources(plan, workspace),
         *check_tasks(plan, workspace),
         *check_flags(plan, workspace),
+        *check_flags_are_not_tasks(plan),
         *check_nothing_missed(plan, workspace),
         *check_memory(plan, workspace),
     ]
@@ -94,6 +95,20 @@ def check_flags(plan: Plan, workspace: ClientWorkspace) -> list[str]:
             errors.append(f"{where}: asked and difference can't be empty.")
         if not flag.source_ids:
             errors.append(f"{where}: cite at least one source id.")
+    return errors
+
+
+def check_flags_are_not_tasks(plan: Plan) -> list[str]:
+    """A person decides what happens with flagged work, so the plan can't also hand it out."""
+    errors = []
+    for number, task in enumerate(plan.tasks, start=1):
+        for flag in plan.flags:
+            if {f"task:{flag.task_id}", f"deliverable:{flag.task_id}"} & set(task.source_ids):
+                errors.append(
+                    f"task {number}: it cites {flag.task_id}, which you flagged. A person decides "
+                    "what to do with flagged work. Remove the task, or that source if it is "
+                    "about something else."
+                )
     return errors
 
 
