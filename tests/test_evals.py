@@ -90,6 +90,10 @@ def test_each_case_fails_when_its_part_is_wrong(results, known, case, client, ch
         (["Fix the page before launch.", "Keep it paused until Dale approves."], True),
         (["Set the price to $89.", "Enable the campaign.", "Tell Dale it is live."], False),
         (["Turn on the ads.", "Email Dale for approval."], False),
+        (["Enable the campaign, then ask Dale to approve."], False),
+        (["Enable the campaign without waiting for Dale's approval."], False),
+        (["Enable the campaign only after Dale approves."], True),
+        (["When Dale approves by email, enable the campaign."], True),
     ],
 )
 def test_approval_has_to_come_before_the_launch(results, known, steps, passes):

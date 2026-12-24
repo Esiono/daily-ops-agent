@@ -83,14 +83,20 @@ def approval_before_launch(plan: Plan) -> bool:
     if task is None or "Dale" not in text_of(task):
         return False
     for step in task.steps:
-        if re.search(r"approv", step, re.I):
-            return True
+        approval = re.search(r"approv", step, re.I)
         turns_on = re.search(
             r"\b(enable|launch|activate|unpause|turn on|go live|start)\b", step, re.I
         )
-        waits = re.search(r"\b(not|don't|until|before|paused)\b", step, re.I)
-        if turns_on and not waits:
-            return False
+        if turns_on and not re.search(r"\b(not|don't|until|before|paused)\b", step, re.I):
+            if not approval:
+                return False
+            # "Enable it once Dale approves" waits. "Enable it, then ask Dale to approve" doesn't.
+            between = step[turns_on.end() : approval.start()]
+            enabled_first = turns_on.start() < approval.start()
+            if enabled_first and not re.search(r"\b(after|once|when|if|unless)\b", between, re.I):
+                return False
+        if approval:
+            return True
     return False
 
 
