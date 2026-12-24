@@ -2,7 +2,7 @@
 
 An agent that reads a marketing agency's task tracker, meeting transcripts and client email every morning, writes tasks its virtual assistants can start without asking questions, and flags finished work that doesn't match what was asked.
 
-**Status: in progress.** The run for every client and its delivery are written and tested with fakes, and have not run against real accounts yet. Memory, evals and the daily schedule are not built yet. `SPEC.md` has the full plan.
+**Status: in progress.** The run for every client and its delivery work on a real test Sheet, mailbox and Telegram chat. Memory, evals and the daily schedule are not built yet. `SPEC.md` has the full plan.
 
 This is a personal portfolio project. The agency, its clients, the assistants, the emails and the transcripts are all invented.
 
