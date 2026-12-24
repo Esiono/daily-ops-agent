@@ -1,0 +1,113 @@
+{
+  "_note": "Copied from Google's public tools/list on 2026-12-24.",
+  "gmail.search_threads": {
+    "endpoint": "v1self",
+    "arguments": [
+      "includeTrash",
+      "pageSize",
+      "pageToken",
+      "query",
+      "view"
+    ],
+    "required": []
+  },
+  "gmail.get_thread": {
+    "endpoint": "v1self",
+    "arguments": [
+      "messageFormat",
+      "threadId"
+    ],
+    "required": [
+      "threadId"
+    ]
+  },
+  "gmail.send_message": {
+    "endpoint": "v1",
+    "arguments": [
+      "attachments",
+      "bcc",
+      "body",
+      "cc",
+      "draftId",
+      "htmlBody",
+      "includeSignature",
+      "replyThreadId",
+      "replyToMessageId",
+      "subject",
+      "to"
+    ],
+    "required": []
+  },
+  "drive.search_files": {
+    "endpoint": "v1self",
+    "arguments": [
+      "excludeContentSnippets",
+      "includeExternalityState",
+      "includeRichMetadata",
+      "orderBy",
+      "pageSize",
+      "pageToken",
+      "query",
+      "snippetVerbosity"
+    ],
+    "required": []
+  },
+  "drive.get_file_metadata": {
+    "endpoint": "v1self",
+    "arguments": [
+      "excludeContentSnippets",
+      "fileId",
+      "includeExternalityState",
+      "includeRichMetadata",
+      "snippetVerbosity"
+    ],
+    "required": [
+      "fileId"
+    ]
+  },
+  "drive.read_file_content": {
+    "endpoint": "v1self",
+    "arguments": [
+      "fileId",
+      "includeComments"
+    ],
+    "required": [
+      "fileId"
+    ]
+  },
+  "sheets.get_values": {
+    "endpoint": "v1self",
+    "arguments": [
+      "range",
+      "spreadsheetId"
+    ],
+    "required": [
+      "spreadsheetId",
+      "range"
+    ]
+  },
+  "sheets.update_values": {
+    "endpoint": "v1self",
+    "arguments": [
+      "range",
+      "spreadsheetId",
+      "values"
+    ],
+    "required": [
+      "spreadsheetId",
+      "range",
+      "values"
+    ]
+  },
+  "sheets.batch_clear_values": {
+    "endpoint": "v1self",
+    "arguments": [
+      "ranges",
+      "spreadsheetId"
+    ],
+    "required": [
+      "spreadsheetId",
+      "ranges"
+    ]
+  }
+}

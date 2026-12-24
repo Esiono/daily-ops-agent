@@ -1,0 +1,41 @@
+# The one place for model ids, prices and limits.
+# Ids and prices checked 2026-12-24: https://platform.claude.com/docs/en/about-claude/pricing
+
+timezone = "America/Tijuana"
+agency_domain = "lanternops.example"   # the invented agency's own email domain
+lookback_days = 14                     # how far back email, transcripts and finished work go
+stuck_after_days = 5                   # an open task with no update for this long is "stuck"
+
+[model]
+default = "sonnet"     # until the M3 evals compare both and pick one
+effort = "medium"
+max_tokens = 16000     # per reply, thinking included
+timeout_seconds = 180
+max_retries = 4        # the SDK retries 429, 5xx and connection errors with backoff
+
+# USD per million tokens.
+[models.haiku]
+id = "claude-haiku-5-5"
+input = "0.10"
+output = "0.50"
+cache_write = "0.125"
+cache_read = "0.01"
+# A prompt longer than this pays the long prices for the whole request.
+long_prompt_tokens = 100000
+long_input = "0.50"
+long_output = "2.50"
+long_cache_write = "0.625"
+long_cache_read = "0.05"
+
+[models.sonnet]
+id = "claude-sonnet-5-6"
+input = "2.00"
+output = "10.00"
+cache_write = "2.50"
+cache_read = "0.10"
+
+[limits]
+tool_calls_per_client = 30
+tokens_per_client = 400000   # input + output, summed over every request, cached tokens included
+usd_per_run = "0.75"
+document_characters = 20000  # longer documents are cut, and the model is told so
