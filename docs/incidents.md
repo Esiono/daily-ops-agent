@@ -10,6 +10,6 @@ Real failures, newest first.
 
 Two gaps let it get that far. `doctor` only checked that each model exists. The eval treated a refused request like a bad answer and gave it a score.
 
-**Fix.** The tools no longer use strict mode, and our code checks every input. `doctor` sends the real prompt and tools to each model. The eval stops at an API error and doesn't score that run. The fix still has to be confirmed with the real Haiku.
+**Fix.** The tools no longer use strict mode, and our code checks every input. `doctor` sends the real prompt and tools to each model. The eval stops at an API error and doesn't score that run. The same night, `doctor` confirmed that both real models accept the request. Whether Haiku writes valid plans is for the second eval to show.
 
 **Tests.** `test_doctor_sends_the_real_request_and_names_the_model_that_refuses_it`, `test_a_refused_request_is_not_scored_as_a_bad_answer`, `test_wrong_tool_names_and_arguments_are_answered_not_raised`.
