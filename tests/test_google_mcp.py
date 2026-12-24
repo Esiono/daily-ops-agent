@@ -101,6 +101,21 @@ def test_calls_outside_the_list_never_reach_google():
     assert session.posts == []
 
 
+@pytest.mark.parametrize(
+    ("tool", "arguments"),
+    [
+        ("update_values", {"range": "Tasks!A1", "values": [["x"]]}),
+        ("update_values", {"range": "A1", "values": [["x"]]}),  # no tab means the first one
+        ("batch_clear_values", {"ranges": ["Log!Z1", "Clients!A1:Z9"]}),
+    ],
+)
+def test_the_persons_tabs_are_never_written(tool, arguments):
+    client, session, _ = client_with()
+    with pytest.raises(ValueError, match="only write to Today and Log"):
+        client.call("sheets", tool, arguments)
+    assert session.posts == []
+
+
 def test_google_offers_every_call_on_the_endpoint_we_use():
     for server, tool in READ_TOOLS | WRITE_TOOLS:
         endpoint = "v1" if tool == "send_message" else "v1self"

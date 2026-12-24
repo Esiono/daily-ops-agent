@@ -40,6 +40,10 @@ WRITE_TOOLS = {
 }
 
 
+# The person's tabs (Clients, VAs, Tasks) are never written, whatever the calling code asks for.
+WRITABLE_TABS = ("Today!", "Log!")
+
+
 class GoogleError(Exception):
     """Google refused a call. Trying again would give the same answer."""
 
@@ -57,6 +61,10 @@ class GoogleMCP:
         """Call one tool and return its structured result."""
         if (server, tool) not in READ_TOOLS | WRITE_TOOLS:
             raise ValueError(f"{server}.{tool} is not on the list of allowed calls")
+        if server == "sheets" and (server, tool) in WRITE_TOOLS:
+            ranges = arguments.get("ranges") or [arguments.get("range", "")]
+            if not all(cells.startswith(WRITABLE_TABS) for cells in ranges):
+                raise ValueError(f"The agent may only write to Today and Log, not {ranges}")
         # A write that timed out may have happened. Repeating it could send two emails.
         attempts = ATTEMPTS if (server, tool) in READ_TOOLS else 1
         for attempt in range(1, attempts + 1):
