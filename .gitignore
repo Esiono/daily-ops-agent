@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+*.pyc
+runs/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+# Google and Telegram secrets live in ~/.config/daily-ops-agent/. These lines are a second net.
+google_client*.json
+google_token*.json
+secrets.env
+world.json
