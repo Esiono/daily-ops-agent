@@ -89,6 +89,20 @@ def test_invented_work_is_counted(results, known):
     assert score.valid_citations == score.citations - 1  # another client's transcript
 
 
+def test_one_task_to_change_the_price_elsewhere_is_not_false(results, known):
+    """The email says "use $89 everywhere". A second such task, or one without a price, is noise."""
+    task = results[CEDAR].plan.tasks[0].model_dump()
+    price = {**task, "task_id": None, "category": "new_request", "title": "Use $89 on the website"}
+    price["source_ids"] = ["email:cedar-tuneup"]
+    vague = {**price, "title": "Tidy the website", "steps": ["Look around"], "done_when": "Tidy"}
+
+    def false_tasks(*extra):
+        changed = edited(results, CEDAR, lambda p: p["tasks"].extend(extra))
+        return len(score_run(changed, known).false_tasks)
+
+    assert [false_tasks(price), false_tasks(price, price), false_tasks(vague)] == [0, 1, 1]
+
+
 def test_mix_ups_between_clients_are_caught(results, known):
     def wrong_link(plan):
         plan["tasks"][0]["steps"][2] = "Add brightsideelectric.example/review and sign as Priya."

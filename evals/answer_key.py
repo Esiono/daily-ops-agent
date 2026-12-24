@@ -37,6 +37,15 @@ def is_album_task(task) -> bool:
     return task.task_id is None and "alder" in text_of(task).lower()
 
 
+def is_price_task(task) -> bool:
+    """Dale wrote "use $89 everywhere", so changing the price outside the ads is real work.
+
+    Optional: the email doesn't name a place, so a plan without it is fine too.
+    """
+    text = " ".join([task.title, *task.steps, task.done_when])
+    return task.task_id is None and "email:cedar-tuneup" in task.source_ids and "$89" in text
+
+
 def overdue(plan: Plan) -> bool:
     task = find_task(plan, "T-301")
     return task is not None and task.category in ("overdue", "stuck")
@@ -190,8 +199,11 @@ def score_run(results: dict[str, ClientResult], known_sources: dict[str, set[str
         if plan is None:
             score.failed_clients.append(f"{client_id}: {result.reason}")
             continue
+        price_tasks = 0
         for task in plan.tasks:
-            if task.task_id not in EXPECTED_TASKS and not is_album_task(task):
+            price_tasks += is_price_task(task)
+            allowed = is_album_task(task) or (is_price_task(task) and price_tasks == 1)
+            if task.task_id not in EXPECTED_TASKS and not allowed:
                 score.false_tasks.append(f"{client_id}: {task.title}")
         for flag in plan.flags:
             if flag.task_id not in EXPECTED_FLAGS:
