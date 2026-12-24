@@ -141,7 +141,7 @@ def rooftop_plan() -> dict:
                 "memory_id": None,
                 "title": "Add Fairview and Mill Creek to the 'Areas we serve' page",
                 "category": "overdue",
-                "priority": "high",
+                "due": None,
                 "assignee": "Leo Park",
                 "why_today": "It is 4 days overdue and has had no update for 9 days.",
                 "steps": [
@@ -159,7 +159,7 @@ def rooftop_plan() -> dict:
                 "memory_id": None,
                 "title": "Set Saturday hours on the Google Business Profile",
                 "category": "stuck",
-                "priority": "high",
+                "due": None,
                 "assignee": "Leo Park",
                 "why_today": "The task was waiting for Carla, who confirmed the hours by email.",
                 "steps": [
@@ -177,7 +177,7 @@ def rooftop_plan() -> dict:
                 "memory_id": None,
                 "title": "Publish the Alder Street before-and-after album on Facebook",
                 "category": "new_request",
-                "priority": "medium",
+                "due": None,
                 "assignee": "Leo Park",
                 "why_today": "Promised to Carla on the weekly call for tomorrow, and it isn't in "
                 "the tracker.",
@@ -221,7 +221,7 @@ def plan_task(task_id, title, category, assignee, why, steps, done_when, sources
         "memory_id": None,
         "title": title,
         "category": category,
-        "priority": "high",
+        "due": None,
         "assignee": assignee,
         "why_today": why,
         "steps": steps,

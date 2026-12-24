@@ -19,7 +19,7 @@ class PlannedTask(Strict):
     memory_id: str | None  # the open memory item this continues, if any
     title: str
     category: Literal["overdue", "stuck", "due_today", "new_request"]
-    priority: Literal["high", "medium", "low"]
+    due: date | None  # for work the tracker doesn't have: the date the source gives, if any
     assignee: str
     why_today: str
     steps: list[str]

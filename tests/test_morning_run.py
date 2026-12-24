@@ -140,6 +140,9 @@ def test_what_is_delivered(world):
     assert sum(row["type"].startswith("task") for row in rows) == 6
     assert sum(row["type"].startswith("flag") for row in rows) == 3
     assert {row["Feedback"] for row in rows} == {""}
+    order = [(row["tracker task"], row["priority"]) for row in rows[:6]]
+    assert order[0] == ("T-301", "high")  # the only late one comes first
+    assert {priority for _, priority in order[1:]} == {"medium"}
 
     email = world.google.outbox[0]
     assert email["to"] == ["tester@example.com"]

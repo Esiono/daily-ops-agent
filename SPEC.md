@@ -45,7 +45,7 @@ One client failing does not stop the others. The summary names every client that
 
 ## 3. Output contract
 
-**Task:** tracker task id (empty for new work), title, category (`overdue`, `stuck`, `due_today`, `new_request`), priority, assignee, why today, numbered steps, `done_when`, source ids. Our code adds the client, so the model can't mix clients up here.
+**Task:** tracker task id (empty for new work), title, category (`overdue`, `stuck`, `due_today`, `new_request`), due date for work the tracker doesn't have, assignee, why today, numbered steps, `done_when`, source ids. Our code adds the client, so the model can't mix clients up here. It also adds the priority from the dates: `high` is already late, `medium` is due today, stuck or without a date, `low` is due later.
 
 - Steps are written for a VA who was not in the meeting: which tool, which page or file, what to change, who to tell.
 - `done_when` is something another person can check in under a minute.

@@ -12,6 +12,7 @@ from daily_ops.costs import LimitReached, RunBudget, request_cost
 from daily_ops.google_mcp import GoogleError
 from daily_ops.memory import open_since
 from daily_ops.plan import Plan
+from daily_ops.priority import priorities
 from daily_ops.prompt import NO_TOOL_CALL, SYSTEM, first_message
 from daily_ops.tools import READ_TOOLS, SUBMIT_TOOL, ClientWorkspace
 from daily_ops.validate import validate
@@ -31,6 +32,7 @@ class ClientResult:
     reason: str = ""  # why it needs review
     plan: Plan | None = None
     open_since: list[str] = field(default_factory=list)  # one date per planned task
+    priorities: list[str] = field(default_factory=list)  # one per planned task
     warnings: list[str] = field(default_factory=list)
     trace: list[dict] = field(default_factory=list)  # what the agent did, in order
     requests: int = 0
@@ -47,6 +49,7 @@ def plan_client(claude, workspace: ClientWorkspace, settings: dict, budget: RunB
     try:
         result.plan = run_loop(claude, workspace, settings, budget, model, result)
         result.open_since = open_since(workspace.memory, result.plan, workspace.today)
+        result.priorities = priorities(result.plan, workspace)
         result.status = "ok"
     except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as error:
         # Every other client would fail the same way, so this one does stop the run.

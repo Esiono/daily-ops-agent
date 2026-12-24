@@ -3,6 +3,7 @@
 Only text is built here. Recipients come from configuration, in delivery.py.
 """
 
+from daily_ops.priority import PRIORITIES
 from daily_ops.records import RunRecord
 
 TODAY_COLUMNS = [
@@ -30,7 +31,6 @@ LOG_COLUMNS = [
     "cost",
     "duration",
 ]
-PRIORITIES = ["high", "medium", "low"]
 
 
 def safe_cell(text: str) -> str:
@@ -53,14 +53,14 @@ def all_items(record: RunRecord, kind: str) -> list[tuple[str, object]]:
 
 
 def tasks_by_priority(record: RunRecord) -> list[tuple[str, tuple]]:
-    """(client id, (task, the day it was first given out)), most important first."""
+    """(client id, (task, the day it was first given out, priority)), most important first."""
     tasks = [
-        (client_id, pair)
+        (client_id, entry)
         for client_id, result in record.results.items()
         if result.plan
-        for pair in zip(result.plan.tasks, result.open_since, strict=True)
+        for entry in zip(result.plan.tasks, result.open_since, result.priorities, strict=True)
     ]
-    return sorted(tasks, key=lambda entry: PRIORITIES.index(entry[1][0].priority))
+    return sorted(tasks, key=lambda entry: PRIORITIES.index(entry[1][2]))
 
 
 def today_rows(record: RunRecord, names: dict[str, str]) -> list[list[str]]:
@@ -80,12 +80,12 @@ def today_rows(record: RunRecord, names: dict[str, str]) -> list[list[str]]:
     for result in record.failed_clients():
         why = {"why today": result.reason}
         add("needs human review", result.client_id, "No plan for this client", **why)
-    for client_id, (task, since) in tasks_by_priority(record):
+    for client_id, (task, since, priority) in tasks_by_priority(record):
         add(
             f"task: {task.category}",
             client_id,
             task.title,
-            priority=task.priority,
+            priority=priority,
             assignee=task.assignee,
             steps="\n".join(f"{n}. {step}" for n, step in enumerate(task.steps, start=1)),
             sources=", ".join(task.source_ids),
@@ -155,9 +155,10 @@ def email_text(record: RunRecord, names: dict[str, str], sheet_url: str) -> tupl
         if plan is None:
             continue
         lines += ["", names.get(client_id, client_id).upper()]
-        for task, since in zip(plan.tasks, result.open_since, strict=True):
+        planned = zip(plan.tasks, result.open_since, result.priorities, strict=True)
+        for task, since, priority in planned:
             age = "" if since == str(record.day) else f", open since {since}"
-            lines.append(f"- [{task.priority}] {task.title} ({task.assignee}{age})")
+            lines.append(f"- [{priority}] {task.title} ({task.assignee}{age})")
         lines += [f"- [flag] {f.task_id}: {f.difference}" for f in plan.flags]
         lines += [f"- [question for {q.ask}] {q.question}" for q in plan.questions]
         lines += [
@@ -173,11 +174,11 @@ def email_text(record: RunRecord, names: dict[str, str], sheet_url: str) -> tupl
 
 
 def telegram_text(record: RunRecord, names: dict[str, str]) -> str:
-    """Short: counts, failures and up to three high-priority tasks."""
+    """Short: counts, failures and the first three tasks to do."""
     lines = [f"Daily Ops {record.day}: {counts(record)}"]
     if record.failed_clients():
         lines += ["", "Needs human review:", *failure_lines(record, names)]
-    top = [(c, t) for c, (t, _) in tasks_by_priority(record) if t.priority == "high"][:3]
+    top = [(c, task) for c, (task, _, _) in tasks_by_priority(record)][:3]
     if top:
         lines += ["", "Top priorities:"]
         lines += [f"- {names.get(c, c)}: {t.title[:150]} ({t.assignee})" for c, t in top]

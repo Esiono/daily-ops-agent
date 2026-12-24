@@ -33,7 +33,8 @@ client.
 Tasks
 - Plan every task that is overdue, due today or stuck, plus new work found in the sources that is \
 not in the tracker and is due by tomorrow or has no date. \
-For work the tracker doesn't have, use category new_request and task_id null. \
+For work the tracker doesn't have, use category new_request and task_id null, and set due to \
+the date the source gives, or null when it gives none. For tracker tasks due is null. \
 Open tasks that are none of these need nothing today.
 - Work promised for a later day that the tracker doesn't have goes in commitments, with its date. \
 Don't list a promise that memory already has.
