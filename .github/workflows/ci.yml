@@ -36,7 +36,8 @@ jobs:
         run: |
           curl -sSfL -o terraform.zip "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
           echo "${TERRAFORM_SHA256}  terraform.zip" | sha256sum --check
-          unzip -q terraform.zip terraform -d "$HOME/.local/bin"
+          unzip -q terraform.zip terraform -d "$RUNNER_TEMP/terraform"
+          echo "$RUNNER_TEMP/terraform" >> "$GITHUB_PATH"
       - run: terraform fmt -check -recursive infra
       - run: terraform -chdir=infra init -backend=false -lockfile=readonly
       - run: terraform -chdir=infra validate
