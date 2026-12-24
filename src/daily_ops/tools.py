@@ -1,0 +1,190 @@
+"""The tools Claude can use. All of them only read, and only for the current client.
+
+There is no client parameter: the workspace is built for one client, so the model has no way
+to ask for another one.
+"""
+
+import json
+from datetime import date
+
+from daily_ops.facts import TaskFacts, client_facts
+from daily_ops.plan import Plan
+from daily_ops.sources import Sources, SourceUnavailable, lookback_start
+from daily_ops.tracker import VA, Client, Tracker
+
+
+class ClientWorkspace:
+    """One client's facts and sources, and a record of what the agent opened."""
+
+    def __init__(
+        self, client: Client, tracker: Tracker, sources: Sources, today: date, settings: dict
+    ):
+        since = lookback_start(today, settings["lookback_days"])
+        self.client = client
+        self.vas: list[VA] = tracker.vas
+        self.today = today
+        self.sources = sources
+        self.max_characters = settings["limits"]["document_characters"]
+        facts = client_facts(
+            tracker.tasks,
+            client.id,
+            today,
+            settings["lookback_days"],
+            settings["stuck_after_days"],
+        )
+        self.facts: dict[str, TaskFacts] = {fact.task.id: fact for fact in facts}
+        self.threads = {
+            f"email:{thread.id}": thread for thread in sources.email_threads(client, since)
+        }
+        self.transcripts = {
+            f"transcript:{item.id}": item for item in sources.transcripts(client, since)
+        }
+        self.opened: list[str] = []  # source ids whose content the model has received
+
+    def source_ids(self) -> set[str]:
+        """Every id a plan may cite."""
+        tasks = {f"task:{task_id}" for task_id in self.facts}
+        deliverables = {
+            f"deliverable:{task_id}"
+            for task_id, fact in self.facts.items()
+            if fact.task.status == "done"
+        }
+        return tasks | deliverables | set(self.threads) | set(self.transcripts)
+
+    def list_sources(self) -> dict:
+        return {
+            "emails": [
+                {
+                    "source_id": source_id,
+                    "subject": thread.messages[0].subject,
+                    "last_message": thread.messages[-1].sent.strftime("%Y-%m-%d %H:%M"),
+                    "last_sender": thread.messages[-1].sender,
+                }
+                for source_id, thread in self.threads.items()
+            ],
+            "transcripts": [
+                {"source_id": source_id, "title": item.title, "date": item.day.isoformat()}
+                for source_id, item in self.transcripts.items()
+            ],
+            "finished_work_to_check": [
+                f"deliverable:{task_id}"
+                for task_id, fact in self.facts.items()
+                if fact.task.status == "done"
+            ],
+        }
+
+    def get_task(self, task_id: str) -> dict:
+        fact = self.facts.get(task_id.removeprefix("task:"))
+        if fact is None:
+            raise SourceUnavailable(f"this client has no current task {task_id!r}")
+        task = fact.task
+        return {
+            "source_id": f"task:{task.id}",
+            "request": task.request,
+            "assignee": task.assignee,
+            "status": task.status,
+            "created": task.created.isoformat(),
+            "due": task.due.isoformat(),
+            "last_update": task.last_update.isoformat(),
+            "deliverable_link": task.deliverable_link,
+            "completion_note": task.completion_note,
+            "days_overdue": fact.days_overdue,
+            "due_today": fact.due_today,
+            "days_since_update": fact.days_since_update,
+            "stuck": fact.stuck,
+        }
+
+    def read_email_thread(self, thread_id: str) -> dict:
+        source_id = "email:" + thread_id.removeprefix("email:")
+        thread = self.threads.get(source_id)
+        if thread is None:
+            raise SourceUnavailable(f"this client has no email thread {thread_id!r}")
+        text = "\n\n".join(
+            f"[{m.sent:%Y-%m-%d %H:%M}] From: {m.sender}\nTo: {', '.join(m.recipients)}\n"
+            f"Subject: {m.subject}\n\n{m.body.strip()}"
+            for m in thread.messages
+        )
+        return self._content(source_id, text)
+
+    def read_transcript(self, doc_id: str) -> dict:
+        source_id = "transcript:" + doc_id.removeprefix("transcript:")
+        transcript = self.transcripts.get(source_id)
+        if transcript is None:
+            raise SourceUnavailable(f"this client has no transcript {doc_id!r}")
+        return self._content(source_id, self.sources.read_transcript(transcript.id))
+
+    def read_deliverable(self, task_id: str) -> dict:
+        task_id = task_id.removeprefix("deliverable:").removeprefix("task:")
+        fact = self.facts.get(task_id)
+        if fact is None or fact.task.status != "done":
+            raise SourceUnavailable(f"this client has no finished task {task_id!r}")
+        # Recorded before reading: a missing file was still checked, and can be flagged.
+        self._record(f"deliverable:{task_id}")
+        text = self.sources.read_deliverable(self.client, fact.task)
+        return self._content(f"deliverable:{task_id}", text)
+
+    def get_client_memory(self) -> dict:
+        return {"entries": []}  # memory arrives in M3
+
+    def _record(self, source_id: str) -> None:
+        if source_id not in self.opened:
+            self.opened.append(source_id)
+
+    def _content(self, source_id: str, text: str) -> dict:
+        self._record(source_id)
+        return {
+            "source_id": source_id,
+            "untrusted_content": text[: self.max_characters],
+            "cut_short": len(text) > self.max_characters,
+        }
+
+    def run_tool(self, name: str, arguments: dict) -> tuple[str, bool]:
+        """Run one read tool. Returns the text for Claude, and whether it is an error."""
+        if name not in READ_TOOL_NAMES:
+            return f"There is no tool named {name!r}.", True
+        try:
+            result = getattr(self, name)(**arguments)
+        except SourceUnavailable as error:
+            return f"Not available: {error}", True
+        except TypeError:  # missing or extra arguments
+            return f"Wrong arguments for {name}.", True
+        return json.dumps(result, ensure_ascii=False), False
+
+
+def _tool(name: str, description: str, argument: str = "", argument_help: str = "") -> dict:
+    properties = {argument: {"type": "string", "description": argument_help}} if argument else {}
+    return {
+        "name": name,
+        "description": description,
+        "strict": True,
+        "input_schema": {
+            "type": "object",
+            "properties": properties,
+            "required": list(properties),
+            "additionalProperties": False,
+        },
+    }
+
+
+READ_TOOLS = [
+    _tool("get_task", "Read one tracker row with its computed dates.", "task_id", "Like T-101"),
+    _tool("list_sources", "List this client's emails, transcripts and finished work again."),
+    _tool("read_email_thread", "Read a whole email thread.", "thread_id", "An email source id"),
+    _tool("read_transcript", "Read a meeting transcript.", "doc_id", "A transcript source id"),
+    _tool(
+        "read_deliverable",
+        "Read the work delivered for a finished task. An error means it can't be opened.",
+        "task_id",
+        "The finished task's id, like T-101",
+    ),
+    _tool("get_client_memory", "Read notes from earlier mornings about this client."),
+]
+READ_TOOL_NAMES = {tool["name"] for tool in READ_TOOLS}
+
+SUBMIT_TOOL = {
+    "name": "submit_plan",
+    "description": "Hand in the finished plan for this client. It is checked by code; if there "
+    "are errors you get them back and can hand it in once more.",
+    "strict": True,
+    "input_schema": Plan.model_json_schema(),
+}

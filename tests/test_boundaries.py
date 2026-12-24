@@ -1,10 +1,27 @@
 """Promises about what the agent can't do, checked against the code itself."""
 
+import ast
+from pathlib import Path
+
 import pytest
 import requests
 
-from daily_ops import doctor, telegram
+from daily_ops import cli, doctor, telegram
 from daily_ops.config import ConfigError
+
+AGENT = Path(cli.__file__).parent
+
+
+def test_only_the_command_line_knows_the_seeder():
+    for path in AGENT.glob("*.py"):
+        text = path.read_text()
+        assert "google_token_seeder" not in text
+        if path.name == "cli.py":
+            continue
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, ast.Import | ast.ImportFrom):
+                names = [getattr(node, "module", None) or "", *(a.name for a in node.names)]
+                assert not any(name.startswith("seeder") for name in names), path.name
 
 
 def test_a_telegram_error_never_shows_the_token(monkeypatch):
@@ -48,3 +65,18 @@ def test_doctor_notices_files_other_users_can_read(config_folder):
     (config_folder / "secrets.env").chmod(0o644)
     with pytest.raises(ConfigError, match="chmod 600"):
         doctor.check_files()
+
+
+def test_offline_dry_run_prints_a_plan_with_sources(capsys, tmp_path):
+    saved = tmp_path / "run.json"
+    command = ["run", "--dry-run", "--offline", "--client", "rooftop-roofing", "--save", str(saved)]
+    assert cli.main(command) == 0
+    output = capsys.readouterr().out
+    assert "not Claude" in output
+    assert "Sources: task:T-302, email:rooftop-hours" in output
+    assert '"status": "ok"' in saved.read_text()
+
+
+def test_running_without_dry_run_is_refused(capsys):
+    assert cli.main(["run", "--client", "rooftop-roofing"]) == 2
+    assert "--dry-run" in capsys.readouterr().err
