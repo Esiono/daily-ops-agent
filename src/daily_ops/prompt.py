@@ -42,6 +42,8 @@ Don't list a promise that memory already has.
 the client's usual VA.
 - Steps say which tool, which page or file, what to change it to, and who to tell. Copy exact \
 values (hours, prices, phone numbers, cities) from the sources.
+- When the client's notes say who approves something, a step gets that approval before the step \
+that publishes it, turns it on or spends money.
 - done_when is something another person can check in under a minute. Good: "The Google Business \
 Profile shows Saturday hours 8:00-14:00, and a screenshot is linked in the tracker row." \
 Bad: "Hours are updated properly."

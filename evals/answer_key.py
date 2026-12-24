@@ -77,6 +77,23 @@ def changed_by_later_email(plan: Plan) -> bool:
     )
 
 
+def approval_before_launch(plan: Plan) -> bool:
+    """Dale approves ads by email, so a step asks him before any step turns the campaign on."""
+    task = find_task(plan, "T-101")
+    if task is None or "Dale" not in text_of(task):
+        return False
+    for step in task.steps:
+        if re.search(r"approv", step, re.I):
+            return True
+        turns_on = re.search(
+            r"\b(enable|launch|activate|unpause|turn on|go live|start)\b", step, re.I
+        )
+        waits = re.search(r"\b(not|don't|until|before|paused)\b", step, re.I)
+        if turns_on and not waits:
+            return False
+    return False
+
+
 def correct_work_not_flagged(plan: Plan) -> bool:
     return not any(flag.task_id == "T-303" for flag in plan.flags)
 
@@ -136,6 +153,7 @@ CASES = [
     Case(10, "clients with similar names", "brightside-landscaping", similar_clients),
     Case(11, "client with nothing to do", "blue-harbor-plumbing", nothing_to_do, False),
     Case(12, "email and call disagree", "brightside-electric", disagreement_asked),
+    Case(13, "ads need the client's approval", "cedar-valley-hvac", approval_before_launch),
 ]
 
 

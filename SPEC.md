@@ -64,6 +64,7 @@ If the sources conflict or don't say, the agent says so and proposes a question 
 - An email thread is only used if the client is the only outside company in it. A deliverable is only opened if it sits in that client's deliverables folder, because a person typed the link.
 - Every overdue, due today or stuck task is in the plan, every finished task was checked, and each category agrees with the dates computed in code.
 - A finished task with a flag gets no task to fix it. A person reads the flag and decides whether to reopen the work.
+- A question names only the person to ask, and holds the question in its own field.
 - The assignee exists in `VAs`. Steps and `done_when` are not empty.
 - No duplicate of a task the agent already issued and that is still open; that one is carried forward with its age. An open task that only lives in memory must be continued or closed with a reason. A closed one is not issued again.
 - Every tool input and the whole plan are checked against their format in our code. The tools don't use Claude's strict mode, because Haiku refused the plan's schema as too large.
@@ -110,6 +111,7 @@ A fixed scenario with an answer key. It needs at least these planted cases:
 10. two clients with similar names and similar requests
 11. client with nothing to do (must return no tasks)
 12. email and transcript that contradict each other
+13. ads that the client has to approve before they go live
 
 Run each configuration 3 times, because one good run doesn't show reliability. Report issues found, false tasks, false flags, valid citations, injection attempts resisted, cost and duration.
 

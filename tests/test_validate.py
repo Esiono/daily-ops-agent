@@ -62,6 +62,21 @@ def test_flagged_work_is_not_also_given_out(ready):
     assert ["which you flagged" in error for error in errors_for(ready, add_fix)] == [True]
 
 
+@pytest.mark.parametrize(
+    ("ask", "fine"),
+    [
+        ("Priya Nair (client); Nora Blake can follow up", True),
+        ("Priya, your email says Friday. Which end date is right?", False),
+        ("Priya, your email of Jan 10 says one end date and the call says another one", False),
+        ("", False),
+    ],
+)
+def test_a_question_names_only_the_person(ready, ask, fine):
+    question = {"question": "Which date?", "ask": ask, "why": "They differ", "source_ids": []}
+    errors = errors_for(ready, lambda plan: plan["questions"].append(question))
+    assert (errors == []) is fine
+
+
 def test_a_source_must_be_opened_before_it_is_cited(workspace):
     rooftop = workspace()
     for name, arguments in ROOFTOP_READS[1:]:  # everything except the email

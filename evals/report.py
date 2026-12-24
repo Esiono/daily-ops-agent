@@ -40,8 +40,9 @@ def render(model_id: str, day: str, scores: list[Score], costs: list, seconds: l
     lines = [
         f"# Eval: {model_id}, {day}",
         "",
-        f"{runs} runs of the fixed scenario: 5 clients, 12 planted cases, simulated data. "
-        "The sources are read from memory instead of Google; everything else is the real agent.",
+        f"{runs} runs of the fixed scenario: 5 clients, {len(CASES)} planted cases, "
+        "simulated data. The sources are read from memory instead of Google; everything else is "
+        "the real agent.",
         "",
         "| Measure | Result |",
         "|---|---|",

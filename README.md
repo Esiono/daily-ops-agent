@@ -36,7 +36,7 @@ Use a Google account made only for this. `seed` adds sample emails to its mailbo
     uv run python -m evals.run_eval                  # estimate the cost, run nothing
     uv run python -m evals.run_eval --go             # 3 runs of each model, up to 3 USD
 
-A fixed day with 12 planted cases, scored by code. Results go to `evals/results/`.
+A fixed day with 13 planted cases, scored by code. Results go to `evals/results/`.
 
 ## Checks
 

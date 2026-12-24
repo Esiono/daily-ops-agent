@@ -12,6 +12,7 @@ def validate(plan: Plan, workspace: ClientWorkspace) -> list[str]:
         *check_tasks(plan, workspace),
         *check_flags(plan, workspace),
         *check_flags_are_not_tasks(plan),
+        *check_questions(plan),
         *check_nothing_missed(plan, workspace),
         *check_memory(plan, workspace),
     ]
@@ -109,6 +110,17 @@ def check_flags_are_not_tasks(plan: Plan) -> list[str]:
                     "what to do with flagged work. Remove the task, or that source if it is "
                     "about something else."
                 )
+    return errors
+
+
+def check_questions(plan: Plan) -> list[str]:
+    """The email shows "Ask {ask}: {question}", so ask can't hold the question too."""
+    errors = []
+    for number, question in enumerate(plan.questions, start=1):
+        if not question.ask.strip() or not question.question.strip():
+            errors.append(f"question {number}: ask and question can't be empty.")
+        if "?" in question.ask or len(question.ask.split()) > 10:
+            errors.append(f"question {number}: ask is only the name of the person who can answer.")
     return errors
 
 
