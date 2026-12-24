@@ -115,8 +115,9 @@ Compare a small and a mid-size Claude model, and choose with the results.
 - Python 3.12 with uv, and the Anthropic SDK directly. The tool loop is short, and writing it ourselves makes every step explainable.
 - AWS Lambda, EventBridge Scheduler, DynamoDB, SSM Parameter Store, Terraform. Same patterns as InvoiceFlow, which saves time.
 - Claude API. Model ids, prices and limits live in one config file. Check current ids in Anthropic's docs before setting them.
-- Gmail, Drive and Sheets through one Google OAuth client in **Personal mode**, created while signed in to the test account. Personal mode needs no app verification and avoids the 7-day token expiry of "Testing" apps. It only works for the account that created it, and the choice can't be changed later. A real client would use their own Google Workspace project instead; document that difference.
-- Agent token scopes: `gmail.readonly`, `gmail.send`, `drive.readonly`, `spreadsheets`. The seeder has its own token with its own scopes, and the agent never has access to it.
+- The agent reaches Gmail, Drive and Sheets through Google's own MCP servers (`gmailmcp`, `drivemcp` and `sheetsmcp` at `googleapis.com`), called by a small client in our code. Google's [terms for AI tools](https://workspace.google.com/terms/ai-tools/) ask this of any tool driven by an AI model. Claude never sees those tools, only the read-only ones in section 2. Reads and Sheet writes use the `v1self` endpoint, which offers only calls that need no approval prompt; sending mail uses `v1`. The seeder has no model in it and uses the normal Google APIs.
+- One Google OAuth client in **Personal mode**, created while signed in to the test account. Personal mode needs no app verification and avoids the 7-day token expiry of "Testing" apps. It only works for the account that created it, and the choice can't be changed later. A real client would use their own Google Workspace project instead; document that difference.
+- Agent token scopes: `gmail.readonly`, `gmail.send.self`, `drive.readonly`, `spreadsheets`. With `gmail.send.self`, Google itself refuses any recipient other than the test account. The seeder has its own token (`drive.file`, `gmail.modify`), and the agent never has access to it.
 
 ## 9. Public showcase
 
