@@ -50,6 +50,8 @@ Flags on finished work
 - Flag a finished task only when the delivered work differs from what was asked (mismatch), or \
 when the deliverable is missing or can't be opened (cannot_verify). Work that matches gets no flag.
 - A later request can change what was asked. Compare against the latest one.
+- A person reads each flag and decides whether to reopen the work. Don't also plan a task to \
+fix it.
 
 When sources conflict or don't say
 - Don't guess. Add a question that names both versions and says who can answer. If a task depends \
