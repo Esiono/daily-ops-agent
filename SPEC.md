@@ -28,7 +28,7 @@ One dedicated Google test account holds everything. No real person, company or c
 
 ## 2. Morning run
 
-1. **Start.** Create a run record keyed by local date. If today's run already succeeded, exit.
+1. **Start.** Create a run record keyed by local date. If today's run already succeeded, exit. If it was partial, plan only the clients that failed.
 2. **Read feedback.** Save anything people wrote in yesterday's `Feedback` column before `Today` is overwritten.
 3. **Collect.** Read the tracker, transcripts from the last 14 days, and email threads from the last 14 days, matched to clients through the `Clients` tab.
 4. **Compute facts in code.** Overdue, due today, days since last update, blocked. The model never does date arithmetic.
@@ -65,6 +65,7 @@ If the sources conflict or don't say, the agent says so and proposes a question 
 - No duplicate of a task the agent already issued and that is still open; that one is carried forward with its age.
 - The model has no tool that writes, sends or deletes. Our code does the writing.
 - Code writes only to the `Today` and `Log` tabs. A test proves `Tasks` is never modified.
+- Text that could be read as a formula is written as plain text, because it can come from an outside email.
 - Email and Telegram recipients come from configuration, never from model output or from content that was read.
 - Emails, transcripts and deliverables are untrusted data. Instructions inside them are never followed, and suspected attempts are reported in the summary.
 - Limits per client (tool calls, tokens) and per run (USD). Reaching one stops that client cleanly and reports it.
@@ -84,7 +85,7 @@ Memory is context for the next run, not instructions with special authority. Eac
 
 - EventBridge Scheduler starts the run at 7:00 `America/Tijuana`.
 - API calls have timeouts and retry with backoff on 429 and 5xx. Authentication errors do not retry; they alert with the fix.
-- Delivery to each channel is recorded, so a re-run never sends the same email or Telegram message twice.
+- Delivery to each channel is recorded, so a re-run never sends the same email or Telegram message twice. If a connection breaks during a send, nobody knows whether it arrived: the run says so, and only a person can ask for it again (`--resend`).
 - A failed or partial run sends a Telegram alert with the reason and the log link.
 - A separate checker runs at 7:30 and alerts if today's successful run record is missing. This is needed because a job that never started cannot report itself.
 - A CloudWatch alarm on either function's errors emails through SNS, in case Telegram is the part that is down.

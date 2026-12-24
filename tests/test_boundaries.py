@@ -77,6 +77,14 @@ def test_offline_dry_run_prints_a_plan_with_sources(capsys, tmp_path):
     assert '"status": "ok"' in saved.read_text()
 
 
-def test_running_without_dry_run_is_refused(capsys):
-    assert cli.main(["run", "--client", "rooftop-roofing"]) == 2
-    assert "--dry-run" in capsys.readouterr().err
+def test_offline_dry_run_covers_every_client(capsys):
+    assert cli.main(["run", "--dry-run", "--offline"]) == 0
+    output = capsys.readouterr().out
+    assert output.count(": ok\n") == 5
+    assert "Nothing to do today." in output
+
+
+@pytest.mark.parametrize("option", [["--client", "rooftop-roofing"], ["--offline"]])
+def test_test_options_never_deliver(capsys, option):
+    assert cli.main(["run", *option]) == 2
+    assert "only work with --dry-run" in capsys.readouterr().err

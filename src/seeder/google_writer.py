@@ -17,6 +17,7 @@ from googleapiclient.http import MediaInMemoryUpload
 
 from daily_ops.config import ConfigError, load_world, world_path, write_private
 from daily_ops.google_auth import SCOPE_PREFIX, load_credentials
+from daily_ops.messages import LOG_COLUMNS, TODAY_COLUMNS
 from daily_ops.tracker import CLIENT_COLUMNS, TASK_COLUMNS, VA_COLUMNS
 from seeder.scenario import AGENCY, Scenario, SeedThread, build_scenario
 
@@ -28,8 +29,6 @@ SEEDER_SCOPES = [
 SPREADSHEET_NAME = "Lantern Ops tracker (simulated)"
 ROOT_FOLDER_NAME = "Lantern Ops clients (simulated)"
 LABEL_NAME = "daily-ops-seed"
-TODAY_COLUMNS = ["(filled by the agent every morning)"]
-LOG_COLUMNS = ["date", "status", "clients ok", "clients failed", "tasks", "flags", "cost", "time"]
 RETRIES = 4  # 429 and 5xx are retried with backoff by the library
 
 GOOGLE_DOC = "application/vnd.google-apps.document"
