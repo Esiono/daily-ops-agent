@@ -8,6 +8,7 @@ import json
 from datetime import date
 
 from daily_ops.facts import TaskFacts, client_facts
+from daily_ops.memory import Memory, memory_view
 from daily_ops.plan import Plan
 from daily_ops.sources import Sources, SourceUnavailable, lookback_start
 from daily_ops.tracker import VA, Client, Tracker
@@ -17,10 +18,17 @@ class ClientWorkspace:
     """One client's facts and sources, and a record of what the agent opened."""
 
     def __init__(
-        self, client: Client, tracker: Tracker, sources: Sources, today: date, settings: dict
+        self,
+        client: Client,
+        tracker: Tracker,
+        sources: Sources,
+        today: date,
+        settings: dict,
+        memory: Memory | None = None,
     ):
         since = lookback_start(today, settings["lookback_days"])
         self.client = client
+        self.memory = memory or Memory()
         self.vas: list[VA] = tracker.vas
         self.today = today
         self.sources = sources
@@ -49,7 +57,10 @@ class ClientWorkspace:
             for task_id, fact in self.facts.items()
             if fact.task.status == "done"
         }
-        return tasks | deliverables | set(self.threads) | set(self.transcripts)
+        open_items = {f"memory:{item.id}" for item in self.memory.open_untracked()}
+        feedback = {f"memory:{note.id}" for note in self.memory.corrections}
+        documents = deliverables | set(self.threads) | set(self.transcripts)
+        return tasks | open_items | feedback | documents
 
     def list_sources(self) -> dict:
         return {
@@ -124,7 +135,7 @@ class ClientWorkspace:
         return self._content(f"deliverable:{task_id}", text)
 
     def get_client_memory(self) -> dict:
-        return {"entries": []}  # memory arrives in M3
+        return memory_view(self.memory, self.today)
 
     def _record(self, source_id: str) -> None:
         if source_id not in self.opened:
@@ -177,7 +188,7 @@ READ_TOOLS = [
         "task_id",
         "The finished task's id, like T-101",
     ),
-    _tool("get_client_memory", "Read notes from earlier mornings about this client."),
+    _tool("get_client_memory", "Read the notes from earlier mornings again."),
 ]
 READ_TOOL_NAMES = {tool["name"] for tool in READ_TOOLS}
 

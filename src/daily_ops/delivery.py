@@ -12,7 +12,7 @@ from daily_ops.messages import (
 )
 from daily_ops.records import RunRecord
 
-LAST_COLUMN = "L"  # the 12th column, for the 12 TODAY_COLUMNS
+LAST_COLUMN = "M"  # the 13th column, for the 13 TODAY_COLUMNS
 CHANNELS = ("sheet", "email", "telegram")
 
 

@@ -4,6 +4,7 @@
 timezone = "America/Tijuana"
 agency_domain = "lanternops.example"   # the invented agency's own email domain
 lookback_days = 14                     # how far back email, transcripts and finished work go
+memory_days = 30                       # notes not seen for this long are forgotten
 stuck_after_days = 5                   # an open task with no update for this long is "stuck"
 
 [model]

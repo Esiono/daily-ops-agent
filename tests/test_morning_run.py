@@ -2,6 +2,8 @@
 
 import copy
 import json
+from dataclasses import replace
+from datetime import timedelta
 
 import pytest
 from conftest import TODAY
@@ -11,6 +13,7 @@ from daily_ops import telegram
 from daily_ops.config import ConfigError
 from daily_ops.delivery import Delivery
 from daily_ops.google_mcp import WRITABLE_TABS, GoogleDown, GoogleError
+from daily_ops.memory import LocalMemory
 from daily_ops.messages import TODAY_COLUMNS, safe_cell, telegram_text
 from daily_ops.records import LocalRecords
 from daily_ops.run import morning_run
@@ -66,6 +69,8 @@ class World:
         self.chat = []
         self.telegram_error = None
         self.records = LocalRecords(folder)
+        self.memories = LocalMemory(folder / "memory")
+        self.day = TODAY
         self.settings = settings
         self.sources = OfflineSources(build_scenario(TODAY), TODAY)
 
@@ -84,7 +89,8 @@ class World:
             self.sources,
             delivery,
             self.records,
-            TODAY,
+            self.memories,
+            self.day,
             self.settings,
             "sonnet",
             **options,
@@ -236,6 +242,39 @@ def test_a_rerun_keeps_the_feedback_people_wrote_today(world):
     world.run()
     kept = [row for row in world.today() if row["Feedback"]]
     assert [(row["title"], row["Feedback"]) for row in kept] == [(title, "Done at 7:30")]
+
+
+def test_feedback_reaches_the_next_mornings_plan_and_tasks_keep_their_age(world):
+    """Two days for one client: the note is read, saved, shown to Claude and acted on."""
+    rooftop = [c for c in world.sources.scenario.clients if c.id == "rooftop-roofing"]
+    world.sources.scenario = replace(world.sources.scenario, clients=rooftop)
+    record, _ = world.run(scripted_claude(["rooftop-roofing"]))
+    assert record.status == "succeeded"
+    album = next(row for row in world.google.tabs["Today"] if "Alder" in row[5])
+    album[-1] = "Carla posted it herself"
+
+    world.day = TODAY + timedelta(days=1)
+    reads, plan = SCRIPTS["rooftop-roofing"]
+    second = plan()
+    second["tasks"].pop()
+    note = {"memory_id": f"{TODAY}-3", "reason": "Carla posted it", "source_ids": ["task:T-301"]}
+    second["closed"] = [note]
+    record, problems = world.run(ScriptedClaude([reads, [("submit_plan", second)]]))
+    assert (record.status, problems) == ("succeeded", [])
+    assert "Carla posted it herself" in world.claude.requests[0]["messages"][0]["content"]
+    assert {row["open since"] for row in world.today() if row["type"].startswith("task")} == {
+        str(TODAY)
+    }
+    assert f"open since {TODAY}" in world.google.outbox[1]["body"]
+    assert world.memories.load("rooftop-roofing").open_untracked() == []
+
+
+def test_feedback_on_an_unknown_client_is_reported(world):
+    row = ["2027-01-12", "question", "Renamed Client", *[""] * 9, "Yes"]
+    world.google.tabs["Today"] = [TODAY_COLUMNS, row]
+    record, _ = world.run()
+    assert "Renamed Client" in record.warnings[0]
+    assert "Renamed Client" in world.google.outbox[0]["body"]
 
 
 def test_text_can_not_become_a_formula(world):

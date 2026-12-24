@@ -29,6 +29,7 @@ packages = ["src/daily_ops", "src/seeder"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # so tests can import evals/
 
 [tool.ruff]
 line-length = 100

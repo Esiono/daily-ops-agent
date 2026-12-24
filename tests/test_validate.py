@@ -3,7 +3,7 @@ import copy
 import pytest
 
 from daily_ops.agent import check_plan
-from seeder.offline import ROOFTOP_READS, rooftop_plan
+from seeder.offline import ROOFTOP_READS, make_plan, rooftop_plan
 
 
 @pytest.fixture
@@ -70,5 +70,4 @@ def test_finished_work_must_be_checked(workspace):
 
 
 def test_a_client_with_nothing_to_do_gets_an_empty_plan(workspace):
-    empty = {"tasks": [], "flags": [], "questions": [], "suspicious_content": []}
-    assert check_plan(empty, workspace("blue-harbor-plumbing"))[1] == []
+    assert check_plan(make_plan(), workspace("blue-harbor-plumbing"))[1] == []

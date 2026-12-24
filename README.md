@@ -2,7 +2,7 @@
 
 An agent that reads a marketing agency's task tracker, meeting transcripts and client email every morning, writes tasks its virtual assistants can start without asking questions, and flags finished work that doesn't match what was asked.
 
-**Status: in progress.** The run for every client and its delivery are written and tested with fakes, and have not run against real accounts yet. Memory, evals and the daily schedule are not built yet. `SPEC.md` has the full plan.
+**Status: in progress.** The run for every client and its delivery are written and tested with fakes, and have not run against real accounts yet. The eval is written but has not run yet, so there are no results. The daily schedule is not built. `SPEC.md` has the full plan.
 
 This is a personal portfolio project. The agency, its clients, the assistants, the emails and the transcripts are all invented.
 
@@ -30,6 +30,13 @@ Then:
     uv run daily-ops run             # every client, then deliver
 
 Use a Google account made only for this. `seed` adds sample emails to its mailbox.
+
+## Evals
+
+    uv run python -m evals.run_eval                  # estimate the cost, run nothing
+    uv run python -m evals.run_eval --go             # 3 runs of each model, up to 3 USD
+
+A fixed day with 12 planted cases, scored by code. Results go to `evals/results/`.
 
 ## Checks
 

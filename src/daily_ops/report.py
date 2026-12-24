@@ -47,6 +47,11 @@ def render_plan(plan) -> list[str]:
             f"  Why: {question.why}",
             f"  Sources: {', '.join(question.source_ids)}",
         ]
+    for promise in plan.commitments:
+        due = promise.due or "no date"
+        lines += ["", f"Promise to remember: {promise.what} ({promise.who}, {due})"]
+    for item in plan.closed:
+        lines += ["", f"Closed {item.memory_id}: {item.reason}"]
     for item in plan.suspicious_content:
         lines += ["", f"Suspicious text in {item.source_id}: {item.what_it_asked}"]
     if not (plan.tasks or plan.flags or plan.questions):

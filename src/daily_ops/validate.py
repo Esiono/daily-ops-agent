@@ -1,5 +1,6 @@
 """Rules a plan must pass. They run in code, so they hold even if the model ignores the prompt."""
 
+from daily_ops.memory import same_thing
 from daily_ops.plan import Plan
 from daily_ops.tools import ClientWorkspace
 
@@ -11,6 +12,7 @@ def validate(plan: Plan, workspace: ClientWorkspace) -> list[str]:
         *check_tasks(plan, workspace),
         *check_flags(plan, workspace),
         *check_nothing_missed(plan, workspace),
+        *check_memory(plan, workspace),
     ]
 
 
@@ -22,6 +24,8 @@ def check_sources(plan: Plan, workspace: ClientWorkspace) -> list[str]:
             ("task", plan.tasks),
             ("flag", plan.flags),
             ("question", plan.questions),
+            ("commitment", plan.commitments),
+            ("closed", plan.closed),
         ]
         for number, item in enumerate(items, start=1)
         for source_id in item.source_ids
@@ -31,8 +35,8 @@ def check_sources(plan: Plan, workspace: ClientWorkspace) -> list[str]:
     for where, source_id in cited:
         if source_id not in known:
             errors.append(f"{where}: source id {source_id!r} does not exist for this client.")
-        # Tracker rows are given to the model up front, so they never need opening.
-        elif not source_id.startswith("task:") and source_id not in workspace.opened:
+        # Tracker rows and memory are given to the model up front, so they never need opening.
+        elif not source_id.startswith(("task:", "memory:")) and source_id not in workspace.opened:
             errors.append(f"{where}: you cited {source_id!r} without opening it.")
     return errors
 
@@ -103,4 +107,49 @@ def check_nothing_missed(plan: Plan, workspace: ClientWorkspace) -> list[str]:
                 errors.append(f"{task_id} is finished, but you did not check its deliverable.")
         elif (fact.days_overdue or fact.due_today or fact.stuck) and task_id not in planned:
             errors.append(f"{task_id} is overdue, due today or stuck, but the plan skips it.")
+    return errors
+
+
+def check_memory(plan: Plan, workspace: ClientWorkspace) -> list[str]:
+    """Nothing already given out is issued twice, dropped in silence, or closed without a reason."""
+    memory = workspace.memory
+    open_items = {item.id: item for item in memory.open_untracked()}
+    errors = []
+    continued = [task.memory_id for task in plan.tasks if task.memory_id]
+    closed = [item.memory_id for item in plan.closed]
+    for memory_id in [*continued, *closed]:
+        if memory_id not in open_items:
+            errors.append(f"{memory_id!r} is not an open memory item of this client.")
+        elif (continued + closed).count(memory_id) > 1:
+            errors.append(f"{memory_id!r} is used more than once; continue it or close it, once.")
+    for item in plan.closed:
+        if not item.reason.strip() or not item.source_ids:
+            errors.append(f"closed {item.memory_id!r}: give a reason and at least one source id.")
+
+    untracked = [item for item in memory.items if item.tracker_task is None]
+    for number, task in enumerate(plan.tasks, start=1):
+        if task.task_id or task.memory_id:
+            continue
+        for item in untracked:
+            if not same_thing(task.title, task.source_ids, item):
+                continue
+            if item.open:
+                errors.append(
+                    f"task {number}: this was already given out as {item.id!r} ({item.text}). "
+                    "Set memory_id to continue it."
+                )
+            else:
+                errors.append(
+                    f"task {number}: this was already closed ({item.closed_because}). Remove it."
+                )
+
+    for number, promise in enumerate(plan.commitments, start=1):
+        if not promise.what.strip() or not promise.who.strip() or not promise.source_ids:
+            errors.append(f"commitment {number}: what, who and source_ids can't be empty.")
+        if promise.due and promise.due <= workspace.today:
+            errors.append(f"commitment {number}: it is due already, so make it a task.")
+    for item in open_items.values():
+        waits = item.kind == "commitment" and (item.due is None or item.due > workspace.today)
+        if not waits and item.id not in continued + closed:
+            errors.append(f"memory item {item.id!r} ({item.text}) must be continued or closed.")
     return errors

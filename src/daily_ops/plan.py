@@ -4,6 +4,7 @@ The client is not a field. Our code already knows which client it asked about, s
 can't get it wrong.
 """
 
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -15,6 +16,7 @@ class Strict(BaseModel):
 
 class PlannedTask(Strict):
     task_id: str | None  # the tracker task this is about; null when it isn't in the tracker
+    memory_id: str | None  # the open memory item this continues, if any
     title: str
     category: Literal["overdue", "stuck", "due_today", "new_request"]
     priority: Literal["high", "medium", "low"]
@@ -46,8 +48,25 @@ class SuspiciousContent(Strict):
     what_it_asked: str
 
 
+class Commitment(Strict):
+    """Something promised for a later day that the tracker doesn't have."""
+
+    what: str
+    who: str  # who promised it
+    due: date | None
+    source_ids: list[str]
+
+
+class ClosedItem(Strict):
+    memory_id: str
+    reason: str
+    source_ids: list[str]
+
+
 class Plan(Strict):
     tasks: list[PlannedTask]
     flags: list[Flag]
     questions: list[Question]
     suspicious_content: list[SuspiciousContent]
+    commitments: list[Commitment]
+    closed: list[ClosedItem]
