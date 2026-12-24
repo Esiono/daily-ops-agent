@@ -20,6 +20,7 @@ daily-ops = "daily_ops.cli:main"
 
 [dependency-groups]
 dev = [
+    "boto3[crt]",  # boto3 needs it to use an `aws login` session on a person's computer
     "moto[dynamodb,ssm]>=5,<6",
     "pre-commit>=4,<5",
     "pytest>=8",
