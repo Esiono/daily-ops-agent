@@ -7,7 +7,7 @@ can't get it wrong.
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Strict(BaseModel):
@@ -15,7 +15,8 @@ class Strict(BaseModel):
 
 
 class PlannedTask(Strict):
-    task_id: str | None  # the tracker task this is about; null when it isn't in the tracker
+    # The tracker task this is about; null when it isn't in the tracker.
+    task_id: str | None = Field(description="Like T-101, without 'task:' in front, or null")
     memory_id: str | None  # the open memory item this continues, if any
     title: str
     category: Literal["overdue", "stuck", "due_today", "new_request"]
@@ -38,7 +39,7 @@ class Flag(Strict):
 
 class Question(Strict):
     question: str
-    ask: str  # who can answer it
+    ask: str = Field(description="Only the name of the person who can answer")
     why: str
     source_ids: list[str]
 
