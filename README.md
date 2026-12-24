@@ -2,7 +2,7 @@
 
 An agent that reads a marketing agency's task tracker, meeting transcripts and client email every morning, writes tasks its virtual assistants can start without asking questions, and flags finished work that doesn't match what was asked.
 
-**Status: in progress.** The run for every client and its delivery work on a real test Sheet, mailbox and Telegram chat. The eval is written but has not run yet, so there are no results. The daily schedule is not built. `SPEC.md` has the full plan.
+**Status: in progress.** The run for every client and its delivery work on a real test Sheet, mailbox and Telegram chat. The eval is written but has not run yet, so there are no results. The daily schedule on AWS is written and tested against an imitation of AWS, but not deployed yet. `SPEC.md` has the full plan.
 
 This is a personal portfolio project. The agency, its clients, the assistants, the emails and the transcripts are all invented.
 
@@ -30,6 +30,12 @@ Then:
     uv run daily-ops run             # every client, then deliver
 
 Use a Google account made only for this. `seed` adds sample emails to its mailbox.
+
+The sample world has a 10-day story. `uv run daily-ops advance` moves it to today's day.
+
+## Run it every morning on AWS
+
+Three Lambda functions, started by EventBridge Scheduler in Tijuana time: 6:30 moves the sample world forward, 7:00 runs the agent, and 7:30 checks that the run succeeded. [docs/deploy.md](docs/deploy.md) has the steps, the cost and the failure drills.
 
 ## Evals
 
