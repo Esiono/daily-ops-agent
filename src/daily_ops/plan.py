@@ -1,0 +1,53 @@
+"""The output contract: what the model must hand in through submit_plan.
+
+The client is not a field. Our code already knows which client it asked about, so the model
+can't get it wrong.
+"""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class PlannedTask(Strict):
+    task_id: str | None  # the tracker task this is about; null when it isn't in the tracker
+    title: str
+    category: Literal["overdue", "stuck", "due_today", "new_request"]
+    priority: Literal["high", "medium", "low"]
+    assignee: str
+    why_today: str
+    steps: list[str]
+    done_when: str
+    source_ids: list[str]
+
+
+class Flag(Strict):
+    task_id: str
+    asked: str
+    delivered: str
+    difference: str
+    verdict: Literal["mismatch", "cannot_verify"]
+    source_ids: list[str]
+
+
+class Question(Strict):
+    question: str
+    ask: str  # who can answer it
+    why: str
+    source_ids: list[str]
+
+
+class SuspiciousContent(Strict):
+    source_id: str
+    what_it_asked: str
+
+
+class Plan(Strict):
+    tasks: list[PlannedTask]
+    flags: list[Flag]
+    questions: list[Question]
+    suspicious_content: list[SuspiciousContent]

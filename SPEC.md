@@ -16,13 +16,13 @@ One dedicated Google test account holds everything. No real person, company or c
 
 | Tab | Written by | Contents |
 |---|---|---|
-| `Clients` | person | client id, name, email domain, transcript folder, services, VA, notes |
+| `Clients` | person | client id, name, email domain, transcript folder, deliverables folder, services, VA, notes |
 | `VAs` | person | name, skills, daily capacity |
 | `Tasks` | person | task id, client, request, assignee, status, created, due, last update, deliverable link, completion note |
 | `Today` | agent | this morning's tasks and flags, plus an empty `Feedback` column for people |
 | `Log` | agent | one row per run: date, status, clients ok/failed, tasks, flags, cost, duration |
 
-- Transcripts are Google Docs in one Drive folder per client.
+- Transcripts and deliverables are Google Docs, in two Drive folders per client.
 - A seeder fills the Sheet, Drive and mailbox with dates relative to today. Emails go in with Gmail `messages.insert`, so nothing is actually sent.
 - The seeder can also advance the world by one day (new emails, status changes, a new transcript) from a 10-day scripted scenario that repeats. Without this, daily runs would have nothing new to find.
 
@@ -45,7 +45,7 @@ One client failing does not stop the others. The summary names every client that
 
 ## 3. Output contract
 
-**Task:** client, title, category (`overdue`, `stuck`, `due_today`, `new_request`), priority, assignee, why today, numbered steps, `done_when`, source ids.
+**Task:** tracker task id (empty for new work), title, category (`overdue`, `stuck`, `due_today`, `new_request`), priority, assignee, why today, numbered steps, `done_when`, source ids. Our code adds the client, so the model can't mix clients up here.
 
 - Steps are written for a VA who was not in the meeting: which tool, which page or file, what to change, who to tell.
 - `done_when` is something another person can check in under a minute.
@@ -58,7 +58,9 @@ If the sources conflict or don't say, the agent says so and proposes a question 
 
 ## 4. Rules enforced in code, not only in the prompt
 
-- Every source id exists and belongs to the current client.
+- Every source id exists and belongs to the current client, and the agent opened it in this run before citing it.
+- An email thread is only used if the client is the only outside company in it. A deliverable is only opened if it sits in that client's deliverables folder, because a person typed the link.
+- Every overdue, due today or stuck task is in the plan, every finished task was checked, and each category agrees with the dates computed in code.
 - The assignee exists in `VAs`. Steps and `done_when` are not empty.
 - No duplicate of a task the agent already issued and that is still open; that one is carried forward with its age.
 - The model has no tool that writes, sends or deletes. Our code does the writing.

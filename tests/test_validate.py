@@ -1,0 +1,74 @@
+import copy
+
+import pytest
+
+from daily_ops.agent import check_plan
+from seeder.offline import ROOFTOP_READS, rooftop_plan
+
+
+@pytest.fixture
+def ready(workspace):
+    """Rooftop's workspace after the agent opened everything."""
+    rooftop = workspace()
+    for name, arguments in ROOFTOP_READS:
+        assert rooftop.run_tool(name, arguments)[1] is False
+    return rooftop
+
+
+def errors_for(ready, change):
+    data = copy.deepcopy(rooftop_plan())
+    change(data)
+    return check_plan(data, ready)[1]
+
+
+def test_the_good_plan_passes(ready):
+    assert errors_for(ready, lambda plan: None) == []
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda p: p["tasks"][0]["source_ids"].append("email:invented"), "does not exist"),
+        # A real thread, but another client's.
+        (lambda p: p["tasks"][0]["source_ids"].append("email:electric-reviews"), "does not exist"),
+        (lambda p: p["tasks"][0].update(source_ids=[]), "at least one source"),
+        (lambda p: p["tasks"][0].update(assignee="Carla Jensen"), "assignee must be one of"),
+        (lambda p: p["tasks"][0].update(steps=[]), "steps can't be empty"),
+        (lambda p: p["tasks"][0].update(steps=["Open it", " "]), "steps can't be empty"),
+        (lambda p: p["tasks"][0].update(done_when=""), "done_when can't be empty"),
+        (lambda p: p["tasks"][0].update(category="due_today"), "is not due_today"),
+        (lambda p: p["tasks"][0].update(task_id="T-401"), "not an open task of this client"),
+        (lambda p: p["tasks"][0].update(task_id="T-303"), "not an open task of this client"),
+        (lambda p: p["tasks"][2].update(category="overdue"), "needs a task_id"),
+        (lambda p: p["tasks"].append(p["tasks"][0]), "already planned"),
+        (lambda p: p["tasks"].pop(0), "T-301 is overdue"),
+        (lambda p: p["flags"][0].update(task_id="T-301"), "not a finished task"),
+        (lambda p: p["flags"].append(p["flags"][0]), "already flagged"),
+        (lambda p: p["flags"][0].update(verdict="fine"), "verdict"),
+        (lambda p: p.update(send_email_to="x@example.com"), "send_email_to"),
+    ],
+)
+def test_each_rule_catches_its_case(ready, change, message):
+    assert any(message in error for error in errors_for(ready, change))
+
+
+def test_a_source_must_be_opened_before_it_is_cited(workspace):
+    rooftop = workspace()
+    for name, arguments in ROOFTOP_READS[1:]:  # everything except the email
+        rooftop.run_tool(name, arguments)
+    _, errors = check_plan(rooftop_plan(), rooftop)
+    assert errors == ["task 2: you cited 'email:rooftop-hours' without opening it."]
+
+
+def test_finished_work_must_be_checked(workspace):
+    rooftop = workspace()
+    for name, arguments in ROOFTOP_READS:
+        if arguments != {"task_id": "T-303"}:
+            rooftop.run_tool(name, arguments)
+    _, errors = check_plan(rooftop_plan(), rooftop)
+    assert errors == ["T-303 is finished, but you did not check its deliverable."]
+
+
+def test_a_client_with_nothing_to_do_gets_an_empty_plan(workspace):
+    empty = {"tasks": [], "flags": [], "questions": [], "suspicious_content": []}
+    assert check_plan(empty, workspace("blue-harbor-plumbing"))[1] == []

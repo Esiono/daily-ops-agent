@@ -1,9 +1,14 @@
 import json
 from datetime import date
+from decimal import Decimal
 
 import pytest
 
 from daily_ops.config import load_settings
+from daily_ops.costs import RunBudget
+from daily_ops.tools import ClientWorkspace
+from seeder.offline import OfflineSources
+from seeder.scenario import build_scenario
 
 TODAY = date(2027, 1, 13)
 
@@ -11,6 +16,24 @@ TODAY = date(2027, 1, 13)
 @pytest.fixture
 def settings():
     return load_settings()
+
+
+@pytest.fixture
+def budget():
+    return RunBudget(Decimal("1"))
+
+
+@pytest.fixture
+def workspace(settings):
+    """Build a client's workspace from the sample world."""
+
+    def make(client_id="rooftop-roofing"):
+        sources = OfflineSources(build_scenario(TODAY), TODAY)
+        tracker = sources.read_tracker()
+        client = next(c for c in tracker.clients if c.id == client_id)
+        return ClientWorkspace(client, tracker, sources, TODAY, settings)
+
+    return make
 
 
 @pytest.fixture
