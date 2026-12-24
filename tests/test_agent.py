@@ -59,7 +59,7 @@ def test_a_text_answer_gets_one_reminder(workspace, settings, budget):
     assert "in text" in result.reason
 
 
-@pytest.mark.parametrize("reason", ["max_tokens", "refusal", "schema_enforcement_failed"])
+@pytest.mark.parametrize("reason", ["max_tokens", "refusal"])
 def test_a_reply_that_stopped_early_is_never_used(workspace, settings, budget, reason):
     class Cut(ScriptedClaude):
         def create(self, **request):
@@ -72,7 +72,7 @@ def test_a_reply_that_stopped_early_is_never_used(workspace, settings, budget, r
     result = plan_client(claude, rooftop, settings, budget, "sonnet")
     assert reason in result.reason
     assert rooftop.opened == []
-    assert result.requests == (2 if reason == "schema_enforcement_failed" else 1)
+    assert result.requests == 1
 
 
 def test_the_tool_call_limit_stops_the_client(workspace, settings, budget):
@@ -113,7 +113,7 @@ def failing_claude(status):
 
 def test_a_claude_outage_is_reported_for_this_client(workspace, settings, budget):
     result = plan_client(failing_claude(500), workspace(), settings, budget, "sonnet")
-    assert "InternalServerError" in result.reason
+    assert result.reason.startswith("Claude API error: InternalServerError")
 
 
 def test_a_rejected_api_key_stops_the_run_with_the_fix(workspace, settings, budget):

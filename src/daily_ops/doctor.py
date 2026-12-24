@@ -1,6 +1,7 @@
 """Check every connection.
 
-Plain doctor sends and changes nothing. With --write-test it also tries each delivery path once,
+Plain doctor changes nothing. It sends each Claude model one short request, for less than a cent.
+With --write-test it also tries each delivery path once,
 on the test account and the configured Telegram chat only.
 """
 
@@ -10,6 +11,7 @@ from collections.abc import Callable
 import anthropic
 
 from daily_ops import telegram
+from daily_ops.agent import request_options
 from daily_ops.config import ConfigError, config_dir, load_secrets, load_settings, load_world
 from daily_ops.google_auth import AGENT_SCOPES, AGENT_TOKEN, load_credentials
 from daily_ops.google_mcp import GoogleError, GoogleMCP
@@ -36,9 +38,17 @@ def check_files() -> str:
 def check_claude() -> str:
     settings = load_settings()
     client = anthropic.Anthropic(api_key=load_secrets()["ANTHROPIC_API_KEY"], timeout=20)
-    # Looking up a model checks the key and the id, and costs nothing.
-    names = [client.models.retrieve(model["id"]).id for model in settings["models"].values()]
-    return "key accepted; models available: " + ", ".join(names)
+    refused = []
+    for model in settings["models"]:
+        # The real prompt and tools, because a model can exist and still refuse our format.
+        options = {**request_options(settings, model), "max_tokens": 16}
+        try:
+            client.messages.create(**options, messages=[{"role": "user", "content": "Test"}])
+        except (anthropic.BadRequestError, anthropic.NotFoundError) as error:
+            refused.append(f"{options['model']}: {error}")
+    if refused:
+        raise ConfigError("Claude refused our request. " + "; ".join(refused))
+    return "key and request format accepted by: " + ", ".join(settings["models"])
 
 
 def google() -> GoogleMCP:

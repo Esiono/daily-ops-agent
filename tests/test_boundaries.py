@@ -2,12 +2,16 @@
 
 import ast
 from pathlib import Path
+from types import SimpleNamespace
 
+import anthropic
+import httpx2
 import pytest
 import requests
 
 from daily_ops import cli, doctor, telegram
 from daily_ops.config import ConfigError
+from daily_ops.tools import READ_TOOLS, SUBMIT_TOOL
 
 AGENT = Path(cli.__file__).parent
 
@@ -58,6 +62,27 @@ def test_the_summary_can_only_go_to_the_test_account(config_folder, monkeypatch)
     secrets.write_text(secrets.read_text().replace("tester@", "someone@"))
     with pytest.raises(ConfigError, match="SUMMARY_EMAIL_TO"):
         doctor.check_email_send()
+
+
+def test_doctor_sends_the_real_request_and_names_the_model_that_refuses_it(
+    config_folder, monkeypatch
+):
+    sent = []
+
+    def create(**request):
+        sent.append(request)
+        if "haiku" in request["model"]:
+            where = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+            response = httpx2.Response(400, request=where)
+            raise anthropic.BadRequestError("grammar too large", response=response, body=None)
+
+    fake = SimpleNamespace(messages=SimpleNamespace(create=create))
+    monkeypatch.setattr(anthropic, "Anthropic", lambda **_: fake)
+    with pytest.raises(ConfigError, match="claude-haiku.*grammar too large") as error:
+        doctor.check_claude()
+    assert "sonnet" not in str(error.value)
+    assert len(sent) == 2  # a refusal by one model doesn't hide the other
+    assert all(request["tools"] == [*READ_TOOLS, SUBMIT_TOOL] for request in sent)
 
 
 def test_doctor_notices_files_other_users_can_read(config_folder):

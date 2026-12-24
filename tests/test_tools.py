@@ -41,6 +41,8 @@ def test_wrong_tool_names_and_arguments_are_answered_not_raised(workspace):
     rooftop = workspace()
     assert rooftop.run_tool("source_ids", {}) == ("There is no tool named 'source_ids'.", True)
     assert rooftop.run_tool("get_task", {"id": "T-301"}) == ("Wrong arguments for get_task.", True)
+    text, is_error = rooftop.run_tool("get_task", {"task_id": ["T-301"]})
+    assert is_error and "must be text" in text
 
 
 def test_long_documents_are_cut_and_the_model_is_told(workspace):

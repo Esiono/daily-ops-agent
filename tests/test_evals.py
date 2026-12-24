@@ -3,6 +3,8 @@
 import copy
 from decimal import Decimal
 
+import anthropic
+import httpx2
 import pytest
 
 from daily_ops.plan import Plan
@@ -150,6 +152,28 @@ def test_no_run_starts_once_the_money_is_spent(settings, capsys):
     outcome = evaluate(None, settings, "haiku", 3, Decimal(0))
     assert outcome["records"] == []
     assert "Stopped after 0 of 3" in capsys.readouterr().out
+
+
+def test_a_refused_request_is_not_scored_as_a_bad_answer(settings, monkeypatch, capsys):
+    request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+    response = httpx2.Response(400, request=request)
+
+    class RefusesAfterOneRun(type(scripted_claude([]))):
+        def create(self, **request):
+            if not self.turns:
+                raise anthropic.BadRequestError("grammar too large", response=response, body=None)
+            return super().create(**request)
+
+    claude = RefusesAfterOneRun(scripted_claude(list(SCRIPTS)).turns)
+    outcome = evaluate(claude, settings, "haiku", 3, Decimal(1))
+    assert len(outcome["scores"]) == 1  # the good run is kept, the refused one isn't scored
+    assert "run 2 is not valid" in outcome["api_error"]
+
+    monkeypatch.setattr(run_eval, "connect_claude", lambda _: RefusesAfterOneRun([]))
+    monkeypatch.setattr(run_eval, "save", lambda *_: pytest.fail("there is nothing to save"))
+    assert run_eval.main(["--go"]) == 2
+    printed = capsys.readouterr()
+    assert "grammar too large" in printed.err and "sonnet run" not in printed.out
 
 
 def test_nothing_runs_without_go_or_over_the_limit(monkeypatch, capsys):

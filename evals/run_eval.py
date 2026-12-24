@@ -13,6 +13,7 @@ from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from daily_ops.agent import API_ERROR
 from daily_ops.cli import connect_claude
 from daily_ops.config import ConfigError, load_settings
 from daily_ops.records import RunRecord, result_to_dict
@@ -45,8 +46,12 @@ def run_once(claude, settings: dict, model: str) -> RunRecord:
 
 
 def evaluate(claude, settings: dict, model: str, runs: int, limit_usd: Decimal) -> dict:
-    """Run and score one model. Stops early, and says so, if the money runs out."""
+    """Run and score one model. Stops early, and says so, if the money runs out.
+
+    A run where the API failed is not scored: no answer says nothing about the model.
+    """
     records = []
+    api_error = ""
     spent = Decimal(0)
     for number in range(1, runs + 1):
         if spent >= limit_usd:
@@ -57,12 +62,16 @@ def evaluate(claude, settings: dict, model: str, runs: int, limit_usd: Decimal) 
         limits = {**settings["limits"], "usd_per_run": str(usd)}
         record = run_once(claude, {**settings, "limits": limits}, model)
         spent += record.cost_usd
+        failed = [r.reason for r in record.failed_clients() if r.reason.startswith(API_ERROR)]
+        if failed:
+            api_error = f"{model} run {number} is not valid and was not scored. {failed[0]}"
+            break
         records.append(record)
         print(f"{model} run {number}: ${record.cost_usd:.4f}")
     sources = OfflineSources(build_scenario(SCENARIO_DAY), SCENARIO_DAY)
     known = known_sources(sources, settings)
     scores = [score_run(record.results, known) for record in records]
-    return {"records": records, "scores": scores, "spent": spent}
+    return {"records": records, "scores": scores, "spent": spent, "api_error": api_error}
 
 
 def save(outcome: dict, model_id: str, runs: int, day: str, folder: Path = RESULTS) -> Path:
@@ -128,6 +137,8 @@ def main(argv: list[str] | None = None) -> int:
             left -= outcome["spent"]
             if outcome["records"]:
                 print(f"Saved {save(outcome, settings['models'][model]['id'], args.runs, day)}")
+            if outcome["api_error"]:
+                raise ConfigError(outcome["api_error"])
     except ConfigError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2
