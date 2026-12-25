@@ -40,9 +40,13 @@ class DynamoRecords:
     def __init__(self, table):
         self.table = table
 
-    def load(self, day: date) -> RunRecord:
+    def saved(self, day: date) -> RunRecord | None:
         data = read_item(self.table, "run", str(day))
-        return record_from_json(data) if data else RunRecord(day)
+        return record_from_json(data) if data else None
+
+    def load(self, day: date) -> RunRecord:
+        """This day's record, or a new one."""
+        return self.saved(day) or RunRecord(day)
 
     def save(self, record: RunRecord) -> None:
         # status is repeated outside the JSON so it can be read at a glance in the AWS console.
@@ -50,8 +54,8 @@ class DynamoRecords:
 
     def saved_status(self, day: date) -> str:
         """For the 7:30 check: how today's run ended, or "missing" if there is no record."""
-        data = read_item(self.table, "run", str(day))
-        return record_from_json(data).status if data else "missing"
+        record = self.saved(day)
+        return record.status if record else "missing"
 
     @contextmanager
     def lock(self):

@@ -1,5 +1,6 @@
 """The AWS side, against moto: an in-memory imitation of DynamoDB and SSM. Nothing leaves here."""
 
+import json
 import time
 from types import SimpleNamespace
 
@@ -59,6 +60,8 @@ def world(table, pushed, tmp_path, settings, monkeypatch):
     world = World(tmp_path / "unused", settings, monkeypatch)
     world.records, world.memories = DynamoRecords(table), DynamoMemory(table)
     world.claude_to_use = None
+    monkeypatch.setenv("DAILY_OPS_PAGE_BUCKET", "page")
+    boto3.client("s3", region_name="us-east-1").create_bucket(Bucket="page")
     monkeypatch.setattr(lambda_handlers, "local_today", lambda _: TODAY)
     monkeypatch.setattr(
         lambda_handlers, "run_today", lambda settings, model: world.run(world.claude_to_use)
@@ -184,6 +187,39 @@ def test_an_unclear_send_says_how_to_repeat_it_on_aws(world):
     world.google.errors["send_message"] = GoogleDown("timed out")
     lambda_handlers.run_handler({}, CONTEXT)
     assert "DAILY_OPS_STORE=aws uv run daily-ops run --resend email" in alerts(world)[0]
+
+
+# The public page
+
+
+def published():
+    body = boto3.client("s3").get_object(Bucket="page", Key="live.json")["Body"].read()
+    return json.loads(body)
+
+
+def test_each_run_updates_the_page(world):
+    lambda_handlers.run_handler({}, CONTEXT)
+    page = published()
+    assert [run["status"] for run in page["runs"]] == ["succeeded"]
+    assert page["runs"][0]["finished_at"].endswith("+00:00")
+    assert len(page["morning"]["tasks"]) == 6
+
+
+def test_a_run_that_stops_is_on_the_page_too(world):
+    world.sources.read_tracker = lambda: (_ for _ in ()).throw(ConfigError("Sign in again"))
+    with pytest.raises(ConfigError):
+        lambda_handlers.run_handler({}, CONTEXT)
+    page = published()
+    assert (page["runs"][0]["status"], page["trace"]) == ("failed", None)
+    assert "Sign in again" not in json.dumps(page)
+
+
+def test_a_page_problem_alerts_but_does_not_fail_or_repeat_the_run(world, monkeypatch):
+    monkeypatch.setenv("DAILY_OPS_PAGE_BUCKET", "missing-bucket")
+    assert lambda_handlers.run_handler({}, CONTEXT) == "succeeded"
+    assert "The live page was not updated" in alerts(world)[0]
+    lambda_handlers.run_handler({}, CONTEXT)
+    assert len(world.google.outbox) == 1
 
 
 # The 7:30 check

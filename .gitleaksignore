@@ -1,0 +1,3 @@
+# One finding, checked by hand: an invented Telegram token in a test, not a real one.
+# The entry covers only that line of that commit. Real findings must never be added here.
+b29320c87190fe1423d78b92d60a7083653b845f:tests/test_live_page.py:telegram-bot-api-token:77

@@ -9,3 +9,4 @@ Ideas that are not needed for v1.0.0.
 - Alert when both schedules are off. The 7:30 check notices a run that didn't start, but nothing notices a check that didn't start. The missing morning message is the only sign.
 - Keep Terraform's state in S3. It is a file on one computer, so losing that folder would make the deploy hard to update or remove.
 - Give the 7:30 check its own parameter with only the Telegram values. Today it can also read the Claude key.
+- Say on the public page which eval cases failed, not only the totals.
