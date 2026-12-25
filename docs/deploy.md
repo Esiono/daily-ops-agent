@@ -9,7 +9,8 @@ Run everything from the repository folder, on the computer that has `~/.config/d
 
 | What | Per month | How it was estimated |
 |---|---|---|
-| Claude | about 4.20 USD | 31 runs at 0.1358 USD, the cost of the first full live run with Sonnet on 2026-12-23. `settings.toml` stops a Sonnet run at 0.35 USD and a Haiku run at 0.15 USD, so the worst month is about 11 USD or 5 USD |
+| Claude with Haiku, the default | under 1 USD | 31 runs at 0.027 USD, the high estimate from `evals/estimate.py`. The limit of 0.15 USD a run keeps the worst month near 5 USD |
+| Claude with Sonnet | about 4.20 USD | 31 runs at 0.1358 USD, the cost of the first full live run on 2026-12-23. The limit of 0.35 USD a run keeps the worst month near 11 USD |
 | AWS | under 0.50 USD | Three alarms at 0.10 USD and a few cents of Lambda and DynamoDB, if no free tier applies. With the free tier it is close to 0 |
 
 ## First deploy

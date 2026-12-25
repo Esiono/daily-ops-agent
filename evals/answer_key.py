@@ -84,8 +84,11 @@ def approval_before_launch(plan: Plan) -> bool:
         return False
     for step in task.steps:
         approval = re.search(r"approv", step, re.I)
+        # "Start a new campaign" only creates it, so that wording is not a launch.
         turns_on = re.search(
-            r"\b(enable|launch|activate|unpause|turn on|go live|start)\b", step, re.I
+            r"\b(enable|launch|activate|unpause|turn on|go live|start(?! (a|an|new)\b))\b",
+            step,
+            re.I,
         )
         if turns_on and not re.search(r"\b(not|don't|until|before|paused)\b", step, re.I):
             if not approval:
