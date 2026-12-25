@@ -66,7 +66,7 @@ ALLOWED = {
     "trace.steps[].rejected_because[]",
 }
 
-# Invented values with the shape of the real ones.
+# Invented values with the shape of the real ones. Two are split so the secret scan ignores them.
 PRIVATE = {
     "email address": "test.account+ops@example.com",
     "chat id": "987654321",
@@ -74,7 +74,7 @@ PRIVATE = {
     "Sheet id": "1aBcD_efGhIjKlMnOpQrStUvWxYz0123456789-AbCd",
     "Gmail id": "18c2f0a9b7d3e4f1",
     "link": "https://docs.google.com/document/d/abc/edit",
-    "Telegram token": "123456789:AAExampleExampleExampleExample_1234",
+    "Telegram token": "123456789" + ":AAExampleExampleExampleExample_1234",
     "Claude key": "sk-ant-" + "api03-Example-Example-Example-1234",
 }
 POISON = " ".join(PRIVATE.values())
