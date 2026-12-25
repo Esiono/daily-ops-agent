@@ -2,7 +2,7 @@
 
 An agent that reads a marketing agency's task tracker, meeting transcripts and client email every morning, writes tasks its virtual assistants can start without asking questions, and flags finished work that doesn't match what was asked.
 
-**Status: in progress.** The run for every client and its delivery work on a real test Sheet, mailbox and Telegram chat. The evals compared two Claude models, and Haiku is the default. The daily schedule on AWS is written and tested against an imitation of AWS, but not deployed yet. `SPEC.md` has the full plan.
+**Status: in progress.** The run for every client and its delivery work on a real test Sheet, mailbox and Telegram chat. The evals compared two Claude models, and Haiku is the default. The agent is deployed on AWS and each function worked when started by hand. The first scheduled morning and the failure drills are still to come. `SPEC.md` has the full plan.
 
 This is a personal portfolio project. The agency, its clients, the assistants, the emails and the transcripts are all invented.
 

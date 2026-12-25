@@ -7,5 +7,5 @@ Ideas that are not needed for v1.0.0.
 - Check the wording of `done_when` for vague phrases in code.
 - Add cases to the eval that start with memory from an earlier day. Today the memory rules are tested in code only.
 - Alert when both schedules are off. The 7:30 check notices a run that didn't start, but nothing notices a check that didn't start. The missing morning message is the only sign.
-- Keep Terraform's state in S3. It is a file on one computer, which is enough for one person.
+- Keep Terraform's state in S3. It is a file on one computer, so losing that folder would make the deploy hard to update or remove.
 - Give the 7:30 check its own parameter with only the Telegram values. Today it can also read the Claude key.

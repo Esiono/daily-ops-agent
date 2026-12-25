@@ -58,7 +58,7 @@ locals {
       handler  = "daily_ops.lambda_handlers.check_handler"
       schedule = "cron(30 7 * * ? *)"
       timeout  = 60
-      memory   = 256
+      memory   = 512 # 256 left little room: the first check used 199
       permissions = [
         {
           Effect   = "Allow"
