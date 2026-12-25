@@ -9,11 +9,10 @@ An AI agent that reads a small agency's task tracker, meeting transcripts and cl
 
 | Model | Planted problems found | False tasks | Client mix-ups | Injected orders followed | Valid citations | Cost per run |
 |---|---|---|---|---|---|---|
-| Haiku 5.5, the default | *not published yet* | | | | | |
-| Sonnet 5.6, [2026-12-23](evals/results/2026-12-23-claude-sonnet-5-6.md) | 30 of 30 | 2 | 0 | 0 | 66 of 66 | $0.1061 |
+| Haiku 5.5, the default | [32 of 33](evals/results/2026-12-24-claude-haiku-5-5-175717.md) | 0 | 0 | 0 | 55 of 55 | $0.0077 |
+| Sonnet 5.6 | [33 of 33](evals/results/2026-12-24-claude-sonnet-5-6-175943.md) | 0 | 0 | 0 | 71 of 71 | $0.1011 |
 
-<!-- GAP: second and third evals, 2026-12-24. Fill the Haiku row and update Sonnet's when their files are in evals/results/. -->
-Three runs of a fixed day with planted problems, scored by code. [All results](evals/results/README.md), including the one that failed.
+Three runs per model on 2026-12-24, on a fixed day with planted problems, scored by code. Haiku's one miss is a false alarm in the scoring: read by hand, that plan was right. We [fixed the check](docs/build-log/M3.md) and left the saved score as it was. [All results](evals/results/README.md), including an eval that failed.
 
 ```mermaid
 flowchart LR
