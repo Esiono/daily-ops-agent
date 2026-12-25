@@ -207,4 +207,5 @@ def test_nothing_runs_without_go_or_over_the_limit(monkeypatch, capsys):
 def test_the_estimate_follows_the_prices(settings):
     haiku = estimate_run(SCENARIO_DAY, settings, "haiku")
     sonnet = estimate_run(SCENARIO_DAY, settings, "sonnet")
-    assert 0 < haiku < sonnet < Decimal(settings["limits"]["usd_per_run"])
+    assert 0 < haiku < sonnet
+    assert haiku * 5 < Decimal(settings["models"]["haiku"]["usd_per_run"])

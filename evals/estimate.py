@@ -45,6 +45,12 @@ class CountingClaude(ScriptedClaude):
         return reply
 
 
+def with_run_limit(settings: dict, model: str, usd: Decimal) -> dict:
+    """The same settings, with another spending limit per run for one model."""
+    changed = {**settings["models"][model], "usd_per_run": str(usd)}
+    return {**settings, "models": {**settings["models"], model: changed}}
+
+
 def estimate_run(day, settings: dict, model: str) -> Decimal:
     """Estimated USD for one run over all clients, with one repair for every client."""
     turns = []
@@ -54,6 +60,8 @@ def estimate_run(day, settings: dict, model: str) -> Decimal:
         turns += [[("submit_plan", {**plan(), "invalid": True})], [("submit_plan", plan())]]
     sources = OfflineSources(build_scenario(day), day)
     record = RunRecord(day)
+    # The assumptions are high on purpose, so the estimate may pass the limit of a real run.
+    settings = with_run_limit(settings, model, Decimal(100))
     plan_all(CountingClaude(turns), sources, sources.read_tracker(), day, settings, model, record)
     assert not record.failed_clients(), record.failed_clients()
     return record.cost_usd
