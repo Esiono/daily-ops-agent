@@ -4,6 +4,10 @@ Run everything from the repository folder, on the computer that has `~/.config/d
 
     aws login --profile daily-ops
     export AWS_PROFILE=daily-ops
+    unset AWS_REGION AWS_DEFAULT_REGION
+    aws sts get-caller-identity
+
+Check that the last command prints the account number you expect. The `unset` line matters if your terminal sets a region: the AWS CLI obeys `AWS_REGION` but the Python library doesn't, so the secrets and the functions could end up in different regions.
 
 ## Expected cost
 

@@ -15,7 +15,8 @@ terraform {
   }
 }
 
-# No region here: it uses the AWS CLI's, so `daily-ops push` and Terraform always agree.
+# No region here: it uses the AWS profile's, like `daily-ops push`. An AWS_REGION variable in the
+# terminal would override it for Terraform only, so docs/deploy.md unsets it.
 provider "aws" {
   default_tags {
     tags = { project = "daily-ops-agent" }
