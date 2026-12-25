@@ -142,6 +142,8 @@ Compare a small and a mid-size Claude model, and choose with the results.
 
 The page is built from an explicit list of allowed fields. A test checks that no email address, chat id, resource id or secret can reach it.
 
+The page itself is on GitHub Pages. After each run, also a failed one, the run function replaces one small JSON file in its own public S3 bucket, and the page reads it. The run records stay private in DynamoDB. A problem while publishing adds a line to the alert and never fails or repeats a delivery. The page compares the last run's date with today's, because an agent that stopped can't say so.
+
 **README.** The first screen has one sentence on what it does, the live link, a short screen recording, the eval table and the architecture diagram. After that: how to run it with fakes and no credentials, key decisions and what each one cost, known limits, and what would change for a real client. A short "How it was built" section says that Claude Code agents wrote it, separate reviewer agents checked it, and what a person decided and approved.
 
 **Two videos.** 90 seconds for a quick look: problem, live run, result. 3 minutes for a client: what it does, one live run, one real failure and its fix. No tokens or account pages on screen.
