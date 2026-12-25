@@ -275,7 +275,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "boto3", extra = ["crt"] },
-    { name = "moto", extra = ["dynamodb", "ssm"] },
+    { name = "moto", extra = ["dynamodb", "s3", "ssm"] },
     { name = "pre-commit" },
     { name = "pytest" },
     { name = "ruff" },
@@ -295,7 +295,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "boto3", extras = ["crt"] },
-    { name = "moto", extras = ["dynamodb", "ssm"], specifier = ">=5,<6" },
+    { name = "moto", extras = ["dynamodb", "s3", "ssm"], specifier = ">=5,<6" },
     { name = "pre-commit", specifier = ">=4,<5" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },
@@ -593,6 +593,10 @@ wheels = [
 dynamodb = [
     { name = "docker" },
     { name = "py-partiql-parser" },
+]
+s3 = [
+    { name = "py-partiql-parser" },
+    { name = "pyyaml" },
 ]
 ssm = [
     { name = "pyyaml" },
