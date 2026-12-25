@@ -8,7 +8,7 @@ memory_days = 30                       # notes not seen for this long are forgot
 stuck_after_days = 5                   # an open task with no update for this long is "stuck"
 
 [model]
-default = "sonnet"     # until the M3 evals compare both and pick one
+default = "haiku"      # chosen after the third eval: docs/build-log/M3.md
 effort = "medium"
 max_tokens = 16000     # per reply, thinking included
 timeout_seconds = 180
