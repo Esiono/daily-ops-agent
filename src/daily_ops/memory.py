@@ -53,7 +53,7 @@ class Memory(BaseModel):
 
 
 class LocalMemory:
-    """One JSON file per client. M4 stores the same data in DynamoDB."""
+    """One JSON file per client. On AWS the same JSON is in DynamoDB (dynamo.py)."""
 
     def __init__(self, folder: Path):
         self.folder = folder

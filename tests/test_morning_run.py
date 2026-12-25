@@ -318,3 +318,11 @@ def test_a_saved_record_loads_back_the_same(world):
     path = world.records.folder / f"{TODAY}.json"
     assert path.stat().st_mode & 0o777 == 0o600
     json.loads(path.read_text())
+
+
+def test_each_model_has_its_own_spending_limit(world):
+    world.settings["models"]["sonnet"]["usd_per_run"] = "0"
+    record, _ = world.run()
+    assert record.status == "partial"
+    assert all("limit of 0 USD" in result.reason for result in record.results.values())
+    assert world.claude.requests == []

@@ -1,24 +1,29 @@
-"""Commands: auth, seed, doctor, run."""
+"""Commands: auth, push, seed, advance, doctor, run."""
 
 import argparse
 import json
 import sys
 from dataclasses import replace
-from datetime import date, datetime
+from datetime import date
+from functools import partial
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
-import anthropic
+from botocore.exceptions import BotoCoreError, ClientError
 
-from daily_ops.config import ConfigError, config_dir, load_secrets, load_settings, load_world
-from daily_ops.delivery import Delivery
-from daily_ops.google_auth import AGENT_SCOPES, AGENT_TOKEN, load_credentials, sign_in
-from daily_ops.google_mcp import GoogleError, GoogleMCP
-from daily_ops.memory import LocalMemory
+from daily_ops.config import ConfigError, load_settings, load_world
+from daily_ops.google_auth import AGENT_SCOPES, AGENT_TOKEN, sign_in
+from daily_ops.google_mcp import GoogleError
 from daily_ops.messages import counts, failure_lines
-from daily_ops.records import LocalRecords, RunRecord, result_to_dict
+from daily_ops.records import RunRecord, result_to_dict
 from daily_ops.report import render
-from daily_ops.run import morning_run, plan_all
+from daily_ops.run import plan_all
+from daily_ops.services import (
+    connect_claude,
+    connect_google,
+    local_today,
+    memory_store,
+    run_today,
+)
 from daily_ops.sources import GoogleSources
 
 
@@ -31,6 +36,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     seed = commands.add_parser("seed", help="fill the test account with the sample world")
     seed.add_argument("--reset", action="store_true", help="replace an existing sample world")
+
+    commands.add_parser("advance", help="move the sample world to today's scripted day")
+    commands.add_parser("push", help="copy the local secrets to AWS")
 
     doctor = commands.add_parser("doctor", help="check every connection")
     doctor.add_argument(
@@ -57,7 +65,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def run_command(args: argparse.Namespace) -> int:
     settings = load_settings()
-    today = datetime.now(ZoneInfo(settings["timezone"])).date()
+    today = local_today(settings)
     model = args.model or settings["model"]["default"]
     if args.dry_run:
         if args.resend:
@@ -66,18 +74,7 @@ def run_command(args: argparse.Namespace) -> int:
     if args.client or args.offline or args.save:
         raise ConfigError("--client, --offline and --save only work with --dry-run")
 
-    google, spreadsheet_id = connect_google(), load_world()["spreadsheet_id"]
-    record, problems = morning_run(
-        connect_claude(settings),
-        GoogleSources(google, spreadsheet_id, settings),
-        Delivery(google, spreadsheet_id, load_secrets()),
-        LocalRecords(config_dir() / "runs"),
-        memories(),
-        today,
-        settings,
-        model,
-        args.resend,
-    )
+    record, problems = run_today(settings, model, args.resend)
     print(f"Run for {today}: {record.status}. {counts(record)}, ${record.cost_usd:.4f}")
     for line in [*failure_lines(record, {}), *problems]:
         print(line)
@@ -112,7 +109,7 @@ def dry_run(args: argparse.Namespace, settings: dict, today: date, model: str) -
         settings,
         model,
         record,
-        None if args.offline else memories(),
+        None if args.offline else memory_store(),
     )
     print(f"DRY RUN for {today}. Nothing was delivered or saved.\n")
     for client in clients:
@@ -130,22 +127,6 @@ def dry_run(args: argparse.Namespace, settings: dict, today: date, model: str) -
     return 1 if record.failed_clients() else 0
 
 
-def memories() -> LocalMemory:
-    return LocalMemory(config_dir() / "memory")
-
-
-def connect_google() -> GoogleMCP:
-    return GoogleMCP(load_credentials(AGENT_TOKEN, AGENT_SCOPES, "agent"))
-
-
-def connect_claude(settings: dict) -> anthropic.Anthropic:
-    return anthropic.Anthropic(
-        api_key=load_secrets()["ANTHROPIC_API_KEY"],
-        timeout=settings["model"]["timeout_seconds"],
-        max_retries=settings["model"]["max_retries"],
-    )
-
-
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
@@ -159,15 +140,22 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Saved {sign_in(AGENT_TOKEN, AGENT_SCOPES)}")
             return 0
 
-        from seeder.google_writer import SEEDER_SCOPES, SEEDER_TOKEN, seed
+        if args.command == "push":
+            from seeder.push import push_private_files
+
+            push_private_files()
+            return 0
+
+        from seeder.google_writer import SEEDER_SCOPES, SEEDER_TOKEN, advance, seed
 
         if args.command == "auth":
             print(f"Saved {sign_in(SEEDER_TOKEN, SEEDER_SCOPES)}")
             return 0
-        timezone = load_settings()["timezone"]
-        seed(datetime.now(ZoneInfo(timezone)).date(), timezone, args.reset)
+        settings = load_settings()
+        action = advance if args.command == "advance" else partial(seed, reset=args.reset)
+        print(action(local_today(settings), settings["timezone"]))
         return 0
-    except (ConfigError, GoogleError, ValueError) as error:
+    except (ConfigError, GoogleError, ValueError, BotoCoreError, ClientError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2
 

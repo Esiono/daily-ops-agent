@@ -44,7 +44,7 @@ def plan_all(
     save: Callable[[], None] = lambda: None,
 ) -> None:
     """Fill the record. Clients already planned today are kept, so a re-run doesn't pay twice."""
-    budget = RunBudget(Decimal(settings["limits"]["usd_per_run"]))  # new for each attempt
+    budget = RunBudget(Decimal(settings["models"][model]["usd_per_run"]))  # new for each attempt
     for client in tracker.clients:
         earlier = record.results.get(client.id)
         if earlier and earlier.status == "ok":

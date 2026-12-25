@@ -6,4 +6,6 @@ Ideas that are not needed for v1.0.0.
 - Warn when Gmail says it left messages out of a search for security reasons.
 - Check the wording of `done_when` for vague phrases in code.
 - Add cases to the eval that start with memory from an earlier day. Today the memory rules are tested in code only.
-- Delete run records after 30 days too. In M4 the database can do this by itself.
+- Alert when both schedules are off. The 7:30 check notices a run that didn't start, but nothing notices a check that didn't start. The missing morning message is the only sign.
+- Keep Terraform's state in S3. It is a file on one computer, so losing that folder would make the deploy hard to update or remove.
+- Give the 7:30 check its own parameter with only the Telegram values. Today it can also read the Claude key.
