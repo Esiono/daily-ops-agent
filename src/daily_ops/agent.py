@@ -10,12 +10,15 @@ from pydantic import ValidationError
 from daily_ops.config import ConfigError
 from daily_ops.costs import LimitReached, RunBudget, request_cost
 from daily_ops.google_mcp import GoogleError
+from daily_ops.memory import open_since
 from daily_ops.plan import Plan
+from daily_ops.priority import priorities
 from daily_ops.prompt import NO_TOOL_CALL, SYSTEM, first_message
 from daily_ops.tools import READ_TOOLS, SUBMIT_TOOL, ClientWorkspace
 from daily_ops.validate import validate
 
 MAX_SUBMISSIONS = 2  # the first plan and one repair
+API_ERROR = "Claude API error"  # starts the reason when the API failed, not Claude's work
 
 
 class AgentFailed(Exception):
@@ -29,6 +32,8 @@ class ClientResult:
     status: str = "needs human review"  # or "ok"
     reason: str = ""  # why it needs review
     plan: Plan | None = None
+    open_since: list[str] = field(default_factory=list)  # one date per planned task
+    priorities: list[str] = field(default_factory=list)  # one per planned task
     warnings: list[str] = field(default_factory=list)
     trace: list[dict] = field(default_factory=list)  # what the agent did, in order
     requests: int = 0
@@ -44,13 +49,17 @@ def plan_client(claude, workspace: ClientWorkspace, settings: dict, budget: RunB
     result = ClientResult(workspace.client.id, settings["models"][model]["id"])
     try:
         result.plan = run_loop(claude, workspace, settings, budget, model, result)
+        result.open_since = open_since(workspace.memory, result.plan, workspace.today)
+        result.priorities = priorities(result.plan, workspace)
         result.status = "ok"
     except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as error:
         # Every other client would fail the same way, so this one does stop the run.
         raise ConfigError(
             "Claude rejected the API key. Check ANTHROPIC_API_KEY in secrets.env."
         ) from error
-    except (LimitReached, AgentFailed, GoogleError, anthropic.APIError) as error:
+    except anthropic.APIError as error:
+        result.reason = f"{API_ERROR}: {type(error).__name__}: {error}"
+    except (LimitReached, AgentFailed, GoogleError) as error:
         result.reason = f"{type(error).__name__}: {error}"
     result.seconds = round(time.monotonic() - started, 1)
     return result
@@ -97,39 +106,39 @@ def run_loop(claude, workspace, settings, budget, model, result) -> Plan:
         messages.append({"role": "user", "content": answers})
 
 
+def request_options(settings: dict, model: str) -> dict:
+    """What every request has in common. doctor sends the same, so it catches a refused format."""
+    return {
+        "model": settings["models"][model]["id"],
+        "max_tokens": settings["model"]["max_tokens"],
+        "output_config": {"effort": settings["model"]["effort"]},
+        "cache_control": {"type": "ephemeral"},  # earlier turns are re-read at the cache price
+        "system": SYSTEM,
+        "tools": [*READ_TOOLS, SUBMIT_TOOL],
+    }
+
+
 def ask_claude(claude, messages, settings, budget, model, result):
     """Send one request, count what it used, and return only a reply that is safe to act on."""
-    options = settings["model"]
-    for _ in range(2):
-        budget.check()
-        if result.tokens >= settings["limits"]["tokens_per_client"]:
-            raise LimitReached(f"this client used {result.tokens} tokens")
-        reply = claude.messages.create(
-            model=settings["models"][model]["id"],
-            max_tokens=options["max_tokens"],
-            output_config={"effort": options["effort"]},
-            cache_control={"type": "ephemeral"},  # earlier turns are re-read at the cache price
-            system=SYSTEM,
-            tools=[*READ_TOOLS, SUBMIT_TOOL],
-            messages=messages,
-        )
-        usage = reply.usage
-        cost = request_cost(usage, settings["models"][model])
-        budget.spent_usd += cost
-        result.cost_usd += cost
-        result.requests += 1
-        result.tokens += (
-            usage.input_tokens
-            + usage.output_tokens
-            + (usage.cache_creation_input_tokens or 0)
-            + (usage.cache_read_input_tokens or 0)
-        )
-        if reply.stop_reason in ("tool_use", "end_turn"):
-            return reply
-        # Any other reason (cut off, refused) can hold half a tool call, so nothing in it runs.
-        if reply.stop_reason != "schema_enforcement_failed":
-            break  # only this reason is worth asking again
-    raise AgentFailed(f"Claude stopped early: {reply.stop_reason}")
+    budget.check()
+    if result.tokens >= settings["limits"]["tokens_per_client"]:
+        raise LimitReached(f"this client used {result.tokens} tokens")
+    reply = claude.messages.create(**request_options(settings, model), messages=messages)
+    usage = reply.usage
+    cost = request_cost(usage, settings["models"][model])
+    budget.spent_usd += cost
+    result.cost_usd += cost
+    result.requests += 1
+    result.tokens += (
+        usage.input_tokens
+        + usage.output_tokens
+        + (usage.cache_creation_input_tokens or 0)
+        + (usage.cache_read_input_tokens or 0)
+    )
+    # Any other reason (cut off, refused) can hold half a tool call, so nothing in it runs.
+    if reply.stop_reason not in ("tool_use", "end_turn"):
+        raise AgentFailed(f"Claude stopped early: {reply.stop_reason}")
+    return reply
 
 
 def run_read_tool(call, workspace, settings, result) -> tuple[str, bool]:

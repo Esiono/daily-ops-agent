@@ -1,0 +1,59 @@
+"""Estimate an eval's cost before spending anything.
+
+It plays the scripted answers through the real loop and counts characters. The assumptions are
+on the high side: Claude opens one source per request, never two at once.
+"""
+
+import json
+from decimal import Decimal
+from types import SimpleNamespace
+
+from daily_ops.records import RunRecord
+from daily_ops.run import plan_all
+from seeder.offline import SCRIPTS, OfflineSources, ScriptedClaude
+from seeder.scenario import build_scenario
+
+CHARACTERS_PER_TOKEN = 3
+THINKING_TOKENS_PER_REQUEST = 1500  # a guess until the first real run
+
+
+class CountingClaude(ScriptedClaude):
+    """Fills in the usage numbers a real reply would bring."""
+
+    def __init__(self, turns):
+        super().__init__(turns)
+        self.cached = 0
+
+    def create(self, **request):
+        fixed = len(json.dumps([request["system"], request["tools"]]))
+        if len(request["messages"]) == 1:  # a new client: only system and tools are cached
+            self.cached = 0 if not self.requests else fixed // CHARACTERS_PER_TOKEN
+            self.thinking = 0
+        else:
+            self.thinking += THINKING_TOKENS_PER_REQUEST  # earlier thinking is sent back too
+        written = fixed + len(json.dumps(request["messages"], default=str))
+        prompt = written // CHARACTERS_PER_TOKEN + self.thinking
+        reply = super().create(**request)
+        answer = json.dumps([block.input for block in reply.content])
+        reply.usage = SimpleNamespace(
+            input_tokens=0,
+            output_tokens=len(answer) // CHARACTERS_PER_TOKEN + THINKING_TOKENS_PER_REQUEST,
+            cache_creation_input_tokens=prompt - self.cached,
+            cache_read_input_tokens=self.cached,
+        )
+        self.cached = prompt
+        return reply
+
+
+def estimate_run(day, settings: dict, model: str) -> Decimal:
+    """Estimated USD for one run over all clients, with one repair for every client."""
+    turns = []
+    for reads, plan in SCRIPTS.values():
+        turns += [[read] for read in reads]
+        # A first plan with an unknown field is rejected, which costs one more request.
+        turns += [[("submit_plan", {**plan(), "invalid": True})], [("submit_plan", plan())]]
+    sources = OfflineSources(build_scenario(day), day)
+    record = RunRecord(day)
+    plan_all(CountingClaude(turns), sources, sources.read_tracker(), day, settings, model, record)
+    assert not record.failed_clients(), record.failed_clients()
+    return record.cost_usd

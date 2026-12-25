@@ -2,12 +2,16 @@
 
 There is no client parameter: the workspace is built for one client, so the model has no way
 to ask for another one.
+
+The tools don't use strict mode: for some models the plan's schema is too large to compile.
+Our code checks every input instead, here for the read tools and in agent.py for the plan.
 """
 
 import json
 from datetime import date
 
 from daily_ops.facts import TaskFacts, client_facts
+from daily_ops.memory import Memory, memory_view
 from daily_ops.plan import Plan
 from daily_ops.sources import Sources, SourceUnavailable, lookback_start
 from daily_ops.tracker import VA, Client, Tracker
@@ -17,10 +21,17 @@ class ClientWorkspace:
     """One client's facts and sources, and a record of what the agent opened."""
 
     def __init__(
-        self, client: Client, tracker: Tracker, sources: Sources, today: date, settings: dict
+        self,
+        client: Client,
+        tracker: Tracker,
+        sources: Sources,
+        today: date,
+        settings: dict,
+        memory: Memory | None = None,
     ):
         since = lookback_start(today, settings["lookback_days"])
         self.client = client
+        self.memory = memory or Memory()
         self.vas: list[VA] = tracker.vas
         self.today = today
         self.sources = sources
@@ -49,7 +60,10 @@ class ClientWorkspace:
             for task_id, fact in self.facts.items()
             if fact.task.status == "done"
         }
-        return tasks | deliverables | set(self.threads) | set(self.transcripts)
+        open_items = {f"memory:{item.id}" for item in self.memory.open_untracked()}
+        feedback = {f"memory:{note.id}" for note in self.memory.corrections}
+        documents = deliverables | set(self.threads) | set(self.transcripts)
+        return tasks | open_items | feedback | documents
 
     def list_sources(self) -> dict:
         return {
@@ -124,7 +138,7 @@ class ClientWorkspace:
         return self._content(f"deliverable:{task_id}", text)
 
     def get_client_memory(self) -> dict:
-        return {"entries": []}  # memory arrives in M3
+        return memory_view(self.memory, self.today)
 
     def _record(self, source_id: str) -> None:
         if source_id not in self.opened:
@@ -142,6 +156,8 @@ class ClientWorkspace:
         """Run one read tool. Returns the text for Claude, and whether it is an error."""
         if name not in READ_TOOL_NAMES:
             return f"There is no tool named {name!r}.", True
+        if not all(isinstance(value, str) for value in arguments.values()):
+            return f"Wrong arguments for {name}: every value must be text.", True
         try:
             result = getattr(self, name)(**arguments)
         except SourceUnavailable as error:
@@ -156,7 +172,6 @@ def _tool(name: str, description: str, argument: str = "", argument_help: str = 
     return {
         "name": name,
         "description": description,
-        "strict": True,
         "input_schema": {
             "type": "object",
             "properties": properties,
@@ -177,7 +192,7 @@ READ_TOOLS = [
         "task_id",
         "The finished task's id, like T-101",
     ),
-    _tool("get_client_memory", "Read notes from earlier mornings about this client."),
+    _tool("get_client_memory", "Read the notes from earlier mornings again."),
 ]
 READ_TOOL_NAMES = {tool["name"] for tool in READ_TOOLS}
 
@@ -185,6 +200,5 @@ SUBMIT_TOOL = {
     "name": "submit_plan",
     "description": "Hand in the finished plan for this client. It is checked by code; if there "
     "are errors you get them back and can hand it in once more.",
-    "strict": True,
     "input_schema": Plan.model_json_schema(),
 }

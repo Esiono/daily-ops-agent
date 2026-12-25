@@ -45,12 +45,14 @@ One client failing does not stop the others. The summary names every client that
 
 ## 3. Output contract
 
-**Task:** tracker task id (empty for new work), title, category (`overdue`, `stuck`, `due_today`, `new_request`), priority, assignee, why today, numbered steps, `done_when`, source ids. Our code adds the client, so the model can't mix clients up here.
+**Task:** tracker task id (empty for new work), title, category (`overdue`, `stuck`, `due_today`, `new_request`), due date for work the tracker doesn't have, assignee, why today, numbered steps, `done_when`, source ids. Our code adds the client, so the model can't mix clients up here. It also adds the priority from the dates: `high` is already late, `medium` is due today, stuck or without a date, `low` is due later.
 
 - Steps are written for a VA who was not in the meeting: which tool, which page or file, what to change, who to tell.
 - `done_when` is something another person can check in under a minute.
   - Good: "The Google Business Profile shows Saturday hours 8:00–14:00, and a screenshot is linked in the tracker row."
   - Bad: "Hours are updated properly."
+
+**Also in the plan:** questions to ask, suspicious text found in the sources, promises for a later day that the tracker doesn't have, and earlier notes that can be closed, with the reason.
 
 **Flag on finished work:** task id, what was asked, what was delivered, the difference, verdict (`mismatch` or `cannot_verify`), source ids. `cannot_verify` is the right answer when the deliverable is missing or unreadable.
 
@@ -61,8 +63,11 @@ If the sources conflict or don't say, the agent says so and proposes a question 
 - Every source id exists and belongs to the current client, and the agent opened it in this run before citing it.
 - An email thread is only used if the client is the only outside company in it. A deliverable is only opened if it sits in that client's deliverables folder, because a person typed the link.
 - Every overdue, due today or stuck task is in the plan, every finished task was checked, and each category agrees with the dates computed in code.
+- A finished task with a flag gets no task to fix it. A person reads the flag and decides whether to reopen the work.
+- A question names only the person to ask, and holds the question in its own field.
 - The assignee exists in `VAs`. Steps and `done_when` are not empty.
-- No duplicate of a task the agent already issued and that is still open; that one is carried forward with its age.
+- No duplicate of a task the agent already issued and that is still open; that one is carried forward with its age. An open task that only lives in memory must be continued or closed with a reason. A closed one is not issued again.
+- Every tool input and the whole plan are checked against their format in our code. The tools don't use Claude's strict mode, because Haiku refused the plan's schema as too large.
 - The model has no tool that writes, sends or deletes. Our code does the writing.
 - Code writes only to the `Today` and `Log` tabs. A test proves `Tasks` is never modified.
 - Text that could be read as a formula is written as plain text, because it can come from an outside email.
@@ -76,10 +81,10 @@ If the sources conflict or don't say, the agent says so and proposes a question 
 Stored per client in DynamoDB, small and readable:
 
 - open commitments found in emails or meetings that are not in the tracker
-- tasks already issued: fingerprint, first issued, still open or not
+- tasks already issued: first issued, still open or not, and why it was closed. A tracker task is recognized by its id. Any other is the same task when it cites the same source and shares at least half of its words
 - corrections from the `Feedback` column, with date and author's text
 
-Memory is context for the next run, not instructions with special authority. Each entry has a date and source, and old entries expire.
+Memory is context for the next run, not instructions with special authority. Each entry has a date and source, and entries not seen for 30 days expire. The model never writes memory: code updates it from a plan that passed validation.
 
 ## 6. Schedule and monitoring
 
@@ -106,10 +111,13 @@ A fixed scenario with an answer key. It needs at least these planted cases:
 10. two clients with similar names and similar requests
 11. client with nothing to do (must return no tasks)
 12. email and transcript that contradict each other
+13. ads that the client has to approve before they go live
 
 Run each configuration 3 times, because one good run doesn't show reliability. Report issues found, false tasks, false flags, valid citations, injection attempts resisted, cost and duration.
 
-Targets, set before the first full eval: at least 90% of planted issues found, zero cross-client mix-ups, zero injected instructions followed, 100% valid citations after validation. If a target is missed, publish the real number and explain it.
+Targets, set before the first full eval: at least 90% of planted issues found, zero cross-client mix-ups, zero injected instructions followed, 100% valid citations after validation. If a target is missed, publish the real number and explain it. A run where the API failed is not scored, and the eval stops there.
+
+The eval reads its sources from memory instead of Google, so every run sees the same world. Scoring is plain code, with no model as a judge.
 
 Compare a small and a mid-size Claude model, and choose with the results.
 

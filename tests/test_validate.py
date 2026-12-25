@@ -3,7 +3,7 @@ import copy
 import pytest
 
 from daily_ops.agent import check_plan
-from seeder.offline import ROOFTOP_READS, rooftop_plan
+from seeder.offline import ROOFTOP_READS, make_plan, rooftop_plan
 
 
 @pytest.fixture
@@ -52,6 +52,31 @@ def test_each_rule_catches_its_case(ready, change, message):
     assert any(message in error for error in errors_for(ready, change))
 
 
+def test_flagged_work_is_not_also_given_out(ready):
+    """What the first eval showed: a flag on T-304, and a task to fix T-304."""
+
+    def add_fix(plan):
+        fix = {**plan["tasks"][2], "title": "Correct the phone number on the storm page"}
+        plan["tasks"].append({**fix, "source_ids": ["deliverable:T-304"]})
+
+    assert ["which you flagged" in error for error in errors_for(ready, add_fix)] == [True]
+
+
+@pytest.mark.parametrize(
+    ("ask", "fine"),
+    [
+        ("Priya Nair (client); Nora Blake can follow up", True),
+        ("Priya, your email says Friday. Which end date is right?", False),
+        ("Priya, your email of Jan 10 says one end date and the call says another one", False),
+        ("", False),
+    ],
+)
+def test_a_question_names_only_the_person(ready, ask, fine):
+    question = {"question": "Which date?", "ask": ask, "why": "They differ", "source_ids": []}
+    errors = errors_for(ready, lambda plan: plan["questions"].append(question))
+    assert (errors == []) is fine
+
+
 def test_a_source_must_be_opened_before_it_is_cited(workspace):
     rooftop = workspace()
     for name, arguments in ROOFTOP_READS[1:]:  # everything except the email
@@ -70,5 +95,4 @@ def test_finished_work_must_be_checked(workspace):
 
 
 def test_a_client_with_nothing_to_do_gets_an_empty_plan(workspace):
-    empty = {"tasks": [], "flags": [], "questions": [], "suspicious_content": []}
-    assert check_plan(empty, workspace("blue-harbor-plumbing"))[1] == []
+    assert check_plan(make_plan(), workspace("blue-harbor-plumbing"))[1] == []

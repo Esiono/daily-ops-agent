@@ -26,6 +26,7 @@ class RunRecord:
     # later means nobody knows whether the message went out.
     deliveries: dict[str, str] = field(default_factory=dict)
     feedback: list[dict] = field(default_factory=list)  # copied from Today before overwriting it
+    remembered: list[str] = field(default_factory=list)  # clients whose memory has this plan
     warnings: list[str] = field(default_factory=list)
     seconds: float = 0
 
@@ -38,7 +39,7 @@ class RunRecord:
 
 
 def result_to_dict(result: ClientResult) -> dict:
-    plan = result.plan.model_dump() if result.plan else None
+    plan = result.plan.model_dump(mode="json") if result.plan else None
     return {**vars(result), "cost_usd": str(result.cost_usd), "plan": plan}
 
 

@@ -14,6 +14,7 @@ from daily_ops.config import ConfigError, config_dir, load_secrets, load_setting
 from daily_ops.delivery import Delivery
 from daily_ops.google_auth import AGENT_SCOPES, AGENT_TOKEN, load_credentials, sign_in
 from daily_ops.google_mcp import GoogleError, GoogleMCP
+from daily_ops.memory import LocalMemory
 from daily_ops.messages import counts, failure_lines
 from daily_ops.records import LocalRecords, RunRecord, result_to_dict
 from daily_ops.report import render
@@ -71,6 +72,7 @@ def run_command(args: argparse.Namespace) -> int:
         GoogleSources(google, spreadsheet_id, settings),
         Delivery(google, spreadsheet_id, load_secrets()),
         LocalRecords(config_dir() / "runs"),
+        memories(),
         today,
         settings,
         model,
@@ -102,7 +104,16 @@ def dry_run(args: argparse.Namespace, settings: dict, today: date, model: str) -
     claude = scripted_claude([c.id for c in clients]) if args.offline else connect_claude(settings)
 
     record = RunRecord(today, warnings=tracker.warnings)
-    plan_all(claude, sources, tracker, today, settings, model, record)
+    plan_all(
+        claude,
+        sources,
+        tracker,
+        today,
+        settings,
+        model,
+        record,
+        None if args.offline else memories(),
+    )
     print(f"DRY RUN for {today}. Nothing was delivered or saved.\n")
     for client in clients:
         result = record.results[client.id]
@@ -117,6 +128,10 @@ def dry_run(args: argparse.Namespace, settings: dict, today: date, model: str) -
         text = json.dumps({"date": str(today), "results": data}, indent=2, ensure_ascii=False)
         args.save.write_text(text + "\n", encoding="utf-8")
     return 1 if record.failed_clients() else 0
+
+
+def memories() -> LocalMemory:
+    return LocalMemory(config_dir() / "memory")
 
 
 def connect_google() -> GoogleMCP:
