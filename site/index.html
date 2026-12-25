@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Ops Agent: this morning's run</title>
+<meta name="description" content="An AI agent that reads a marketing agency's tracker, meetings and email every morning, and writes tasks its assistants can start right away. See its latest run.">
+<meta property="og:title" content="Daily Ops Agent: this morning's run">
+<meta property="og:description" content="An AI agent that plans a small agency's morning. Runs on a schedule, with simulated clients.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; connect-src 'self' https://daily-ops-agent-live.s3.us-east-2.amazonaws.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="page.js" type="module"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="name">Daily Ops Agent</p>
+    <h1 id="headline">Loading the latest run…</h1>
+    <p id="run-note" class="run-note"></p>
+    <p class="about">
+      Every morning this agent reads a marketing agency's task tracker, meeting transcripts and
+      client email. It writes tasks the assistants can start without asking questions, and flags
+      finished work that doesn't match the request.
+    </p>
+    <p class="simulated">
+      The agency, its clients and its messages are invented. The runs are real.
+      <a href="https://github.com/Esiono/daily-ops-agent">Read the code on GitHub</a>
+    </p>
+    <ol id="history" class="history" aria-label="Recent runs, oldest first"></ol>
+    <p id="history-note" class="history-note"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="failed" hidden></section>
+
+  <section id="tasks-section" hidden>
+    <h2>What each assistant got</h2>
+    <p class="intro">Open a task to see its steps and how to tell when it is done.</p>
+    <div id="lists" class="lists"></div>
+  </section>
+
+  <section id="flags-section" hidden>
+    <h2>Finished work that needs a person</h2>
+    <p class="intro">These tasks were marked as done in the tracker. The agent compared each one with the request.</p>
+    <div id="flags"></div>
+  </section>
+
+  <section id="questions-section" hidden>
+    <h2>What it asked instead of guessing</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section id="suspicious-section" hidden>
+    <h2>Orders it found in the files and didn't follow</h2>
+    <div id="suspicious"></div>
+  </section>
+
+  <section id="trace-section" hidden>
+    <h2>How it worked on one client</h2>
+    <p id="trace-intro" class="intro"></p>
+    <ol id="trace" class="trace"></ol>
+  </section>
+
+  <section>
+    <h2>How well it does</h2>
+    <p class="intro">
+      Before a model is used, it runs several times on a fixed day with planted problems, and code
+      scores its plans.
+    </p>
+    <div id="evals" class="table-scroll"><p>Loading the results…</p></div>
+    <p id="evals-note" class="intro"></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>
+      A personal portfolio project by Eduardo.
+      <a href="https://github.com/Esiono/daily-ops-agent#use-this-in-your-business">What it would take to use this in your business</a>
+    </p>
+  </div>
+</footer>
+<noscript><p class="wrap">This page needs JavaScript to load the latest run.</p></noscript>
+</body>
+</html>
