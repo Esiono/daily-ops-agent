@@ -47,7 +47,9 @@ def check_handler(event, context) -> str:
 
 
 CHECK_MESSAGES = {
-    "missing": "Today's run never started. Check that its schedule is enabled in AWS.",
+    # A run that can't sign in to Google stops before it saves anything, so it looks the same.
+    "missing": "Today's run left no record. If an earlier alert says why, start there. If not, it "
+    "never started: check that its schedule is enabled in AWS.",
     "running": "Today's run has not finished. It is still working, or AWS stopped it.",
     "partial": "Today's run is incomplete. The earlier alert says what is missing.",
     "failed": "Today's run failed. The earlier alert says why.",

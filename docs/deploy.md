@@ -66,7 +66,7 @@ Each one must end in an alert. A run that already succeeded today does nothing, 
 | Google sign-in revoked | Remove the app at https://myaccount.google.com/connections, start the run | Telegram: "The run stopped", with the sign-in command. Email from the alarm | `daily-ops auth agent`, `auth seeder`, `push` |
 | Unreadable transcript | Delete all text in the newest transcript, start the run | Telegram: the client and "the file is empty" | Restore the document from its version history |
 | Claude API error | Disable the key in the Claude Console, start the run | Telegram: "Claude rejected the API key". Email from the alarm | Enable the key |
-| Schedule off for a day | Disable `daily-ops-run` in EventBridge Scheduler | Telegram at 7:30: "Today's run never started" | Enable it |
+| Schedule off for a day | Disable `daily-ops-run` in EventBridge Scheduler | Telegram at 7:30: "Today's run left no record" | Enable it |
 
 ## If the account doesn't have EventBridge Scheduler
 
