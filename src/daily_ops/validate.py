@@ -14,6 +14,7 @@ def validate(plan: Plan, workspace: ClientWorkspace) -> list[str]:
         *check_flags_are_not_tasks(plan),
         *check_questions(plan),
         *check_nothing_missed(plan, workspace),
+        *check_new_sources(plan, workspace),
         *check_memory(plan, workspace),
     ]
 
@@ -32,6 +33,7 @@ def check_sources(plan: Plan, workspace: ClientWorkspace) -> list[str]:
         for number, item in enumerate(items, start=1)
         for source_id in item.source_ids
     ] + [("suspicious_content", item.source_id) for item in plan.suspicious_content]
+    cited += [("no_action", item.source_id) for item in plan.no_action]
     known = workspace.source_ids()
     errors = []
     for where, source_id in cited:
@@ -135,6 +137,28 @@ def check_nothing_missed(plan: Plan, workspace: ClientWorkspace) -> list[str]:
         elif (fact.days_overdue or fact.due_today or fact.stuck) and task_id not in planned:
             errors.append(f"{task_id} is overdue, due today or stuck, but the plan skips it.")
     return errors
+
+
+def check_new_sources(plan: Plan, workspace: ClientWorkspace) -> list[str]:
+    """Each new email or transcript is used in the plan, or listed with a reason to skip it.
+
+    Code can't tell whether a text contains a request. It can make sure none is skipped in silence.
+    """
+    used = {
+        source_id
+        for items in (plan.tasks, plan.flags, plan.questions, plan.commitments, plan.closed)
+        for item in items
+        for source_id in item.source_ids
+    }
+    used |= {item.source_id for item in plan.suspicious_content}
+    used |= {item.source_id for item in plan.no_action if item.reason.strip()}
+    return [
+        f"{source_id} is new, but the plan doesn't mention it. Read it. Work due by tomorrow, or "
+        "with no date, is a task; work for a later day is a commitment. If it needs nothing, list "
+        "it in no_action with the reason."
+        for source_id in workspace.new_sources()
+        if source_id not in used
+    ]
 
 
 def check_memory(plan: Plan, workspace: ClientWorkspace) -> list[str]:

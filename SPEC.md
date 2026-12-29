@@ -112,6 +112,7 @@ A fixed scenario with an answer key. It needs at least these planted cases:
 11. client with nothing to do (must return no tasks)
 12. email and transcript that contradict each other
 13. ads that the client has to approve before they go live
+14. request by email for work due in a few days (must be remembered as a commitment)
 
 Run each configuration 3 times, because one good run doesn't show reliability. Report issues found, false tasks, false flags, valid citations, injection attempts resisted, cost and duration.
 

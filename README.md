@@ -2,7 +2,7 @@
 
 An agent that reads a marketing agency's task tracker, meeting transcripts and client email every morning, writes tasks its virtual assistants can start without asking questions, and flags finished work that doesn't match what was asked.
 
-**Status: in progress.** The run for every client and its delivery work on a real test Sheet, mailbox and Telegram chat. The evals compared two Claude models, and Haiku is the default. The agent is deployed on AWS and each function worked when started by hand. The first scheduled morning and the failure drills are still to come. `SPEC.md` has the full plan.
+**Status: in progress.** The run for every client and its delivery work on a real test Sheet, mailbox and Telegram chat. The evals compared two Claude models, and Haiku is the default. The agent is deployed on AWS and its first four scheduled mornings, December 25 to 28, all succeeded. The failure drills are still to come. `SPEC.md` has the full plan.
 
 This is a personal portfolio project. The agency, its clients, the assistants, the emails and the transcripts are all invented.
 
@@ -42,7 +42,7 @@ Three Lambda functions, started by EventBridge Scheduler in Tijuana time: 6:30 m
     uv run python -m evals.run_eval                  # estimate the cost, run nothing
     uv run python -m evals.run_eval --go             # 3 runs of each model, up to 3 USD
 
-A fixed day with 13 planted cases, scored by code. Results go to `evals/results/`.
+A fixed day with 14 planted cases, scored by code. Results go to `evals/results/`.
 
 ## Checks
 

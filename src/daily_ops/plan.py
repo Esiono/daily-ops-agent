@@ -64,6 +64,13 @@ class ClosedItem(Strict):
     source_ids: list[str]
 
 
+class NoAction(Strict):
+    """A new email or transcript that needs no work, and why. Without it, nobody would notice."""
+
+    source_id: str
+    reason: str
+
+
 class Plan(Strict):
     tasks: list[PlannedTask]
     flags: list[Flag]
@@ -71,3 +78,4 @@ class Plan(Strict):
     suspicious_content: list[SuspiciousContent]
     commitments: list[Commitment]
     closed: list[ClosedItem]
+    no_action: list[NoAction] = []  # plans saved before 2026-12-28 don't have it

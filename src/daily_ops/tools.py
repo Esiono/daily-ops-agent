@@ -8,7 +8,7 @@ Our code checks every input instead, here for the read tools and in agent.py for
 """
 
 import json
-from datetime import date
+from datetime import date, timedelta
 
 from daily_ops.facts import TaskFacts, client_facts
 from daily_ops.memory import Memory, memory_view
@@ -65,6 +65,16 @@ class ClientWorkspace:
         documents = deliverables | set(self.threads) | set(self.transcripts)
         return tasks | open_items | feedback | documents
 
+    def new_sources(self) -> list[str]:
+        """Emails and transcripts from yesterday or today. The plan has to account for each."""
+        yesterday = self.today - timedelta(days=1)
+        emails = [
+            source_id
+            for source_id, thread in self.threads.items()
+            if thread.messages[-1].sent.date() >= yesterday
+        ]
+        return emails + [key for key, item in self.transcripts.items() if item.day >= yesterday]
+
     def list_sources(self) -> dict:
         return {
             "emails": [
@@ -85,6 +95,7 @@ class ClientWorkspace:
                 for task_id, fact in self.facts.items()
                 if fact.task.status == "done"
             ],
+            "new_since_yesterday": self.new_sources(),
         }
 
     def get_task(self, task_id: str) -> dict:

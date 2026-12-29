@@ -353,10 +353,10 @@ SCRIPTS = {
 }
 
 
-def scripted_claude(client_ids: list[str]) -> ScriptedClaude:
+def scripted_claude(client_ids: list[str], scripts: dict = SCRIPTS) -> ScriptedClaude:
     """Two turns per client, in the order the clients are run: read, then hand in the plan."""
     turns = []
     for client_id in client_ids:
-        reads, plan = SCRIPTS[client_id]
+        reads, plan = scripts[client_id]
         turns += [reads, [("submit_plan", plan())]]
     return ScriptedClaude(turns)

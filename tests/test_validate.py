@@ -1,9 +1,16 @@
 import copy
+from datetime import date
 
 import pytest
 
 from daily_ops.agent import check_plan
+from daily_ops.config import load_settings
+from daily_ops.plan import Plan
+from daily_ops.tools import ClientWorkspace
+from evals.world import CLOSED_EMAIL, eval_sources, harbor_plan
 from seeder.offline import ROOFTOP_READS, make_plan, rooftop_plan
+
+TODAY = date(2027, 1, 13)
 
 
 @pytest.fixture
@@ -50,6 +57,28 @@ def test_the_good_plan_passes(ready):
 )
 def test_each_rule_catches_its_case(ready, change, message):
     assert any(message in error for error in errors_for(ready, change))
+
+
+def test_a_new_email_cannot_be_skipped_in_silence():
+    """The live run of 2026-12-27 left out a request that was due two days later."""
+    sources = eval_sources(TODAY)
+    tracker = sources.read_tracker()
+    client = next(c for c in tracker.clients if c.id == "blue-harbor-plumbing")
+    harbor = ClientWorkspace(client, tracker, sources, TODAY, load_settings())
+    assert harbor.new_sources() == harbor.list_sources()["new_since_yesterday"] == [CLOSED_EMAIL]
+    skipped = {"source_id": CLOSED_EMAIL, "reason": "Only a thank-you note"}
+
+    assert "without opening it" in check_plan(harbor_plan(TODAY), harbor)[1][0]
+    harbor.read_email_thread(CLOSED_EMAIL)
+    assert f"{CLOSED_EMAIL} is new" in check_plan(make_plan(), harbor)[1][0]
+    assert check_plan(make_plan(no_action=[{**skipped, "reason": " "}]), harbor)[1]
+    assert check_plan(make_plan(no_action=[skipped]), harbor)[1] == []
+    assert check_plan(harbor_plan(TODAY), harbor)[1] == []
+
+
+def test_a_plan_saved_before_no_action_existed_still_loads():
+    old = {name: [] for name in Plan.model_fields if name != "no_action"}
+    assert Plan.model_validate(old).no_action == []
 
 
 def test_flagged_work_is_not_also_given_out(ready):

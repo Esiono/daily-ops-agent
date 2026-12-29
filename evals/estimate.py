@@ -10,8 +10,8 @@ from types import SimpleNamespace
 
 from daily_ops.records import RunRecord
 from daily_ops.run import plan_all
-from seeder.offline import SCRIPTS, OfflineSources, ScriptedClaude
-from seeder.scenario import build_scenario
+from evals.world import eval_scripts, eval_sources
+from seeder.offline import ScriptedClaude
 
 CHARACTERS_PER_TOKEN = 3
 THINKING_TOKENS_PER_REQUEST = 1500  # a guess until the first real run
@@ -54,11 +54,11 @@ def with_run_limit(settings: dict, model: str, usd: Decimal) -> dict:
 def estimate_run(day, settings: dict, model: str) -> Decimal:
     """Estimated USD for one run over all clients, with one repair for every client."""
     turns = []
-    for reads, plan in SCRIPTS.values():
+    for reads, plan in eval_scripts(day).values():
         turns += [[read] for read in reads]
         # A first plan with an unknown field is rejected, which costs one more request.
         turns += [[("submit_plan", {**plan(), "invalid": True})], [("submit_plan", plan())]]
-    sources = OfflineSources(build_scenario(day), day)
+    sources = eval_sources(day)
     record = RunRecord(day)
     # The assumptions are high on purpose, so the estimate may pass the limit of a real run.
     settings = with_run_limit(settings, model, Decimal(100))

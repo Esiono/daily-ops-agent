@@ -2,6 +2,16 @@
 
 Real failures, newest first.
 
+## 2026-12-27: a client's request was left out of the plan, and the run said "succeeded"
+
+**Symptom.** On the third scheduled morning, an invented client asked by email for a closed-for-training notice and a website banner, due two days later. The plan had no task, question or commitment for it. We found it a day later, by reading the saved plans by hand. The sample tracker got the task the next day, so nothing was lost here. For a real client it could have been.
+
+**Cause.** The prompt had no place for it. New work due by tomorrow is a task, and work "promised" for a later day is a commitment, but this was asked for, not promised. The validator demanded late tasks and finished work, because code can see those in the tracker. It never asked what happened to a new email.
+
+**Fix.** Commitments now include work that was asked for. Every email or transcript from yesterday or today must be used in the plan, or listed in `no_action` with a reason. Otherwise the plan is rejected and Claude corrects it. Code can't judge whether the reason is right, but the reason is saved and a person can read it. A request due later is the 14th eval case. The fix is tested with scripted answers only; the next eval has to show it with the real model.
+
+**Tests.** `test_a_new_email_cannot_be_skipped_in_silence`, and case 14 in `test_each_case_fails_when_its_part_is_wrong`.
+
 ## 2026-12-24: Haiku planned to turn on paid ads without the client's approval
 
 **Symptom.** In one plan of the second eval, the steps told an assistant to turn the Google Ads campaign on and then email the client that it was live. The client's notes say the owner approves ads by email. The eval still gave that plan a full score. We found it by reading the plans by hand. It was an eval with invented clients, so no ad ran.

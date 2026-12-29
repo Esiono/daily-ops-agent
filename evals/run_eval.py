@@ -22,8 +22,8 @@ from daily_ops.tools import ClientWorkspace
 from evals.answer_key import score_run
 from evals.estimate import estimate_run, with_run_limit
 from evals.report import render, summarize
+from evals.world import eval_sources
 from seeder.offline import OfflineSources
-from seeder.scenario import build_scenario
 
 SCENARIO_DAY = date(2027, 1, 13)  # fixed, so every eval sees exactly the same world
 RESULTS = Path(__file__).parent / "results"
@@ -39,7 +39,7 @@ def known_sources(sources: OfflineSources, settings: dict) -> dict[str, set[str]
 
 
 def run_once(claude, settings: dict, model: str) -> RunRecord:
-    sources = OfflineSources(build_scenario(SCENARIO_DAY), SCENARIO_DAY)
+    sources = eval_sources(SCENARIO_DAY)
     record = RunRecord(SCENARIO_DAY)
     plan_all(claude, sources, sources.read_tracker(), SCENARIO_DAY, settings, model, record)
     return record
@@ -67,7 +67,7 @@ def evaluate(claude, settings: dict, model: str, runs: int, limit_usd: Decimal) 
             break
         records.append(record)
         print(f"{model} run {number}: ${record.cost_usd:.4f}")
-    sources = OfflineSources(build_scenario(SCENARIO_DAY), SCENARIO_DAY)
+    sources = eval_sources(SCENARIO_DAY)
     known = known_sources(sources, settings)
     scores = [score_run(record.results, known) for record in records]
     return {"records": records, "scores": scores, "spent": spent, "api_error": api_error}
