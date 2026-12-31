@@ -15,6 +15,7 @@ Check that the last command prints the account number you expect. The `unset` li
 |---|---|---|
 | Claude with Haiku, the default | under 1 USD | 31 runs at 0.027 USD, the high estimate from `evals/estimate.py`. The limit of 0.15 USD a run keeps the worst month near 5 USD |
 | Claude with Sonnet | about 4.20 USD | 31 runs at 0.1358 USD, the cost of the first full live run on 2026-12-23. The limit of 0.35 USD a run keeps the worst month near 11 USD |
+| Public page | about 0 | One file of a few KB in S3, written once a day. Reading it 100,000 times costs about 0.04 USD in requests, and the first 100 GB of traffic a month are free for the account. GitHub Pages is free for a public repository |
 | AWS | under 0.50 USD | Three alarms at 0.10 USD and a few cents of Lambda and DynamoDB, if no free tier applies. With the free tier it is close to 0 |
 
 ## First deploy
@@ -31,7 +32,7 @@ Check that the last command prints the account number you expect. The `unset` li
 
        cp infra/terraform.tfvars.example infra/terraform.tfvars
 
-4. Build, look at the plan, then apply. The first apply creates 26 resources.
+4. Build, look at the plan, then apply. The first apply creates 30 resources.
 
        scripts/build_lambda.sh
        terraform -chdir=infra init
@@ -48,6 +49,19 @@ Check that the last command prints the account number you expect. The `unset` li
        aws logs tail /aws/lambda/daily-ops-run --since 1h
 
 A code change needs only step 4. A new Google sign-in or key needs only step 2.
+
+## Public page
+
+The page is in `site/`. A push to `main` that changes it, or the saved evals, publishes it to GitHub Pages.
+
+1. Once, in the repository: Settings, Pages, "Build and deployment", Source: **GitHub Actions**.
+2. The bucket's name, `daily-ops-agent-live`, is in `infra/page.tf`, `site/index.html` and `site/page.js`. Bucket names are unique across AWS, so another deploy needs its own name in all three, and its own page address in `infra/page.tf`.
+3. The page shows its first run after the next morning run. Starting `daily-ops-run` by hand also updates it, and doesn't deliver again if today's run already succeeded.
+
+To look at the page locally with a sample run:
+
+    uv run python scripts/build_site.py --sample
+    uv run python -m http.server 8000 --directory build/site
 
 ## After the deploy
 
