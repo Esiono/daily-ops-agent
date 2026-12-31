@@ -1,5 +1,5 @@
 import copy
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
@@ -74,6 +74,22 @@ def test_a_new_email_cannot_be_skipped_in_silence():
     assert check_plan(make_plan(no_action=[{**skipped, "reason": " "}]), harbor)[1]
     assert check_plan(make_plan(no_action=[skipped]), harbor)[1] == []
     assert check_plan(harbor_plan(TODAY), harbor)[1] == []
+
+
+def test_a_new_transcript_that_cannot_be_read_does_not_cost_the_client_its_plan(ready):
+    """The person gets an alert about the file. The other work still has to go out."""
+    call = "transcript:rooftop-call"
+    ready.sources.transcript_text = {}  # what happens after someone empties the document
+    ready.memory.last_planned = TODAY - timedelta(days=7)  # so the call counts as new
+    ready.opened.remove(call)
+    plan = {**rooftop_plan(), "tasks": rooftop_plan()["tasks"][:2]}
+    assert any(f"{call} is new" in error for error in check_plan(plan, ready)[1])
+
+    assert ready.run_tool("read_transcript", {"doc_id": call})[1] is True
+    assert check_plan(plan, ready)[1] == []
+    noted = {**plan, "no_action": [{"source_id": call, "reason": "The file is empty"}]}
+    assert check_plan(noted, ready)[1] == []
+    assert "without opening it" in check_plan(rooftop_plan(), ready)[1][0]  # a task cites it
 
 
 def test_a_plan_saved_before_no_action_existed_still_loads():

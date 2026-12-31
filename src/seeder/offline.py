@@ -84,6 +84,8 @@ class OfflineSources:
         return [item for item in found if item.day >= since]
 
     def read_transcript(self, transcript_id: str) -> str:
+        if transcript_id not in self.transcript_text:
+            raise SourceUnavailable("the file is empty or has no readable text")
         return self.transcript_text[transcript_id]
 
     def read_deliverable(self, client: Client, task: Task) -> str:
