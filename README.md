@@ -2,7 +2,7 @@
 
 An AI agent that reads a small agency's task tracker, meeting transcripts and client email every morning, writes tasks its assistants can start without asking questions, and flags finished work that doesn't match the request.
 
-**[See the latest run](https://esiono.github.io/daily-ops-agent/)** | [How it works](#how-it-works) | [What I can build for you](#what-i-can-build-for-you) | [Try it in a minute](#try-it-without-any-account)
+**[See the latest run](https://esiono.github.io/daily-ops-agent/)** | [How it works](#how-it-works) | [What I can build for you](#what-i-can-build-for-you) | [Try it in a minute](#try-it-without-any-account) | [Contact](#contact)
 
 <!-- GAP: screen recording (20 to 30 seconds). Add it here before v1.0.0. -->
 *Screen recording: not made yet.*
@@ -129,4 +129,6 @@ Every pull request runs the tests, a Terraform check and a scan for secrets. The
 4. [Scheduling it and knowing when it breaks](docs/guide/4-schedule.md)
 5. [Mistakes made while building it](docs/guide/5-mistakes.md), and the [incident log](docs/incidents.md)
 
-Made by Eduardo, [@Esiono](https://github.com/Esiono) on GitHub.
+## Contact
+
+Made by Eduardo Siono. Write to me on [LinkedIn](https://www.linkedin.com/in/eduardosiono/) or [Upwork](https://www.upwork.com/freelancers/~01683330985aac9842).
