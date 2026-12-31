@@ -40,6 +40,8 @@ def check_sources(plan: Plan, workspace: ClientWorkspace) -> list[str]:
         if source_id not in known:
             errors.append(f"{where}: source id {source_id!r} does not exist for this client.")
         # Tracker rows and memory are given to the model up front, so they never need opening.
+        elif where.startswith(("question", "no_action")) and source_id in workspace.unreadable:
+            continue  # the plan may say that it couldn't be read, but not base work on it
         elif not source_id.startswith(("task:", "memory:")) and source_id not in workspace.opened:
             errors.append(f"{where}: you cited {source_id!r} without opening it.")
     return errors
@@ -143,6 +145,7 @@ def check_new_sources(plan: Plan, workspace: ClientWorkspace) -> list[str]:
     """Each new email or transcript is used in the plan, or listed with a reason to skip it.
 
     Code can't tell whether a text contains a request. It can make sure none is skipped in silence.
+    A file that couldn't be read is left out here, because the run already alerts a person about it.
     """
     used = {
         source_id
@@ -157,7 +160,7 @@ def check_new_sources(plan: Plan, workspace: ClientWorkspace) -> list[str]:
         "with no date, is a task; work for a later day is a commitment. If it needs nothing, list "
         "it in no_action with the reason."
         for source_id in workspace.new_sources()
-        if source_id not in used
+        if source_id not in used and source_id not in workspace.unreadable
     ]
 
 

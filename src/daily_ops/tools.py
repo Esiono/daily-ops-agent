@@ -51,6 +51,7 @@ class ClientWorkspace:
             f"transcript:{item.id}": item for item in sources.transcripts(client, since)
         }
         self.opened: list[str] = []  # source ids whose content the model has received
+        self.unreadable: list[str] = []  # tried, but the file is empty or can't be opened
 
     def source_ids(self) -> set[str]:
         """Every id a plan may cite."""
@@ -139,7 +140,12 @@ class ClientWorkspace:
         transcript = self.transcripts.get(source_id)
         if transcript is None:
             raise SourceUnavailable(f"this client has no transcript {doc_id!r}")
-        return self._content(source_id, self.sources.read_transcript(transcript.id))
+        try:
+            text = self.sources.read_transcript(transcript.id)
+        except SourceUnavailable:
+            self.unreadable.append(source_id)
+            raise
+        return self._content(source_id, text)
 
     def read_deliverable(self, task_id: str) -> dict:
         task_id = task_id.removeprefix("deliverable:").removeprefix("task:")
