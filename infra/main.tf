@@ -52,6 +52,11 @@ locals {
           Action   = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem"]
           Resource = [aws_dynamodb_table.agent.arn]
         },
+        {
+          Effect   = "Allow"
+          Action   = "s3:PutObject"
+          Resource = ["${aws_s3_bucket.page.arn}/live.json"]
+        },
       ]
     }
     check = {

@@ -51,7 +51,10 @@ resource "aws_lambda_function" "function" {
   source_code_hash = data.archive_file.code.output_base64sha256
 
   environment {
-    variables = { DAILY_OPS_STORE = "aws" }
+    variables = {
+      DAILY_OPS_STORE       = "aws"
+      DAILY_OPS_PAGE_BUCKET = aws_s3_bucket.page.bucket
+    }
   }
 
   depends_on = [aws_cloudwatch_log_group.function, aws_iam_role_policy.function]

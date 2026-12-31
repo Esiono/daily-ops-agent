@@ -2,7 +2,7 @@
 
 import time
 from collections.abc import Callable
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 from daily_ops.agent import ClientResult, plan_client
@@ -87,6 +87,10 @@ def save_memory(record: RunRecord, memories: LocalMemory, memory_days: int) -> N
         record.remembered.append(client_id)
 
 
+def utc_now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
 def morning_run(
     claude,
     sources: Sources,
@@ -130,12 +134,14 @@ def morning_run(
             save_memory(record, memories, settings["memory_days"])
         except BaseException:
             record.status = "failed"
+            record.finished_at = utc_now()
             save()
             raise
 
         record.seconds += round(time.monotonic() - started, 1)
         complete = not problems and not record.failed_clients()
         record.status = "succeeded" if complete else "partial"
+        record.finished_at = utc_now()
         save()
         try:
             delivery.write_log(record)
