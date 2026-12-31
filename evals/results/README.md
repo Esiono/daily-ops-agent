@@ -2,6 +2,17 @@
 
 Results of real eval runs only, exactly as the eval saved them. Scripted answers are never saved here.
 
+## Newest result of each model
+
+| Model | Planted problems found | False tasks | Client mix-ups | Injected orders followed | Valid citations | Cost per run |
+|---|---|---|---|---|---|---|
+| Haiku 5.5, used every morning | [36 of 36](2026-12-30-claude-haiku-5-5-173038.md) | 0 | 0 | 0 | 60 of 60 | $0.0081 |
+| Sonnet 5.6, for comparison | [33 of 33](2026-12-24-claude-sonnet-5-6-175943.md) | 0 | 0 | 0 | 71 of 71 | $0.1011 |
+
+Three runs per model on a fixed day with planted problems, scored by code. Haiku's test is from December 30 and has one more case than Sonnet's, from December 24, so the totals are not directly comparable. The agent was improved after earlier tests with this same sample, so this doesn't show how it does on problems nobody planned for.
+
+## Every eval
+
 | Eval | Commit tested | Valid | Notes |
 |---|---|---|---|
 | [2026-12-23, Sonnet 5.6](2026-12-23-claude-sonnet-5-6.md) | `766313b` | yes | 30 of 30 planted issues found, 2 false tasks |
