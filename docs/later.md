@@ -10,3 +10,5 @@ Ideas that are not needed for v1.0.0.
 - Keep Terraform's state in S3. It is a file on one computer, so losing that folder would make the deploy hard to update or remove.
 - Give the 7:30 check its own parameter with only the Telegram values. Today it can also read the Claude key.
 - Reject a flag that says no difference was found. On 2026-12-25 a run flagged finished work as "cannot verify" and wrote "None found" as the difference.
+- Make the alert about an unreadable source easier to read: the transcript's title instead of its id, each file once, and "Finished, but one source couldn't be read" instead of "The run ended as succeeded".
+- Keep a client's new detail for an existing task as a commitment. In the evals of 2026-12-30, Haiku sometimes wrote such a detail only in `no_action`.
