@@ -155,6 +155,19 @@ def test_what_is_delivered(world):
     assert world.google.tabs["Log"][-1][:6] == ["2027-01-13", "succeeded", "5", "", "6", "3"]
 
 
+def test_the_email_shows_what_was_read_and_left_alone(world):
+    def script(client):
+        reads, plan = SCRIPTS[client]
+        if client != "blue-harbor-plumbing":
+            return [reads, [("submit_plan", plan())]]
+        skipped = {"source_id": "email:harbor-thanks", "reason": "Renee only says thanks"}
+        return [reads, [("submit_plan", {**plan(), "no_action": [skipped]})]]
+
+    world.run(ScriptedClaude([turn for client in CLIENTS for turn in script(client)]))
+    line = "- [read, no action] email:harbor-thanks: Renee only says thanks\n- Nothing to do today."
+    assert line in world.google.outbox[0]["body"]
+
+
 def test_one_failing_client_does_not_stop_the_others_and_is_named_everywhere(world):
     record, _ = world.run(claude_failing_for("rooftop-roofing"))
     assert record.status == "partial"

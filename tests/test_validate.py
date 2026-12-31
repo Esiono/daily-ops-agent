@@ -65,7 +65,7 @@ def test_a_new_email_cannot_be_skipped_in_silence():
     tracker = sources.read_tracker()
     client = next(c for c in tracker.clients if c.id == "blue-harbor-plumbing")
     harbor = ClientWorkspace(client, tracker, sources, TODAY, load_settings())
-    assert harbor.new_sources() == harbor.list_sources()["new_since_yesterday"] == [CLOSED_EMAIL]
+    assert harbor.new_sources() == harbor.list_sources()["new_sources"] == [CLOSED_EMAIL]
     skipped = {"source_id": CLOSED_EMAIL, "reason": "Only a thank-you note"}
 
     assert "without opening it" in check_plan(harbor_plan(TODAY), harbor)[1][0]

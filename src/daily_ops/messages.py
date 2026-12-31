@@ -165,6 +165,7 @@ def email_text(record: RunRecord, names: dict[str, str], sheet_url: str) -> tupl
             f"- [suspicious text, not followed] {s.source_id}: {s.what_it_asked}"
             for s in plan.suspicious_content
         ]
+        lines += [f"- [read, no action] {n.source_id}: {n.reason}" for n in plan.no_action]
         if not (plan.tasks or plan.flags or plan.questions or plan.suspicious_content):
             lines.append("- Nothing to do today.")
     warnings = record.warnings + [w for r in record.results.values() for w in r.warnings]

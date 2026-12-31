@@ -43,6 +43,7 @@ class Correction(BaseModel):
 class Memory(BaseModel):
     items: list[Item] = []
     corrections: list[Correction] = []
+    last_planned: date | None = None  # the last day this client got a valid plan
 
     def find(self, item_id: str | None) -> Item | None:
         return next((item for item in self.items if item.id == item_id), None)
@@ -85,6 +86,7 @@ def same_thing(text: str, source_ids: list[str], item: Item) -> bool:
 
 def remember_plan(memory: Memory, plan: Plan, today: date) -> None:
     """Update the notes from an accepted plan. Doing it twice for one plan changes nothing."""
+    memory.last_planned = today
     planned_ids = set()
     for number, task in enumerate(plan.tasks, start=1):
         first_seen = today

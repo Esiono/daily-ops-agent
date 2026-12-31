@@ -66,14 +66,17 @@ class ClientWorkspace:
         return tasks | open_items | feedback | documents
 
     def new_sources(self) -> list[str]:
-        """Emails and transcripts from yesterday or today. The plan has to account for each."""
-        yesterday = self.today - timedelta(days=1)
+        """Emails and transcripts the plan has to account for: from yesterday or today, and after
+        missed mornings everything since the last day this client got a plan."""
+        since = self.today - timedelta(days=1)
+        if self.memory.last_planned:
+            since = min(since, self.memory.last_planned)
         emails = [
             source_id
             for source_id, thread in self.threads.items()
-            if thread.messages[-1].sent.date() >= yesterday
+            if thread.messages[-1].sent.date() >= since
         ]
-        return emails + [key for key, item in self.transcripts.items() if item.day >= yesterday]
+        return emails + [key for key, item in self.transcripts.items() if item.day >= since]
 
     def list_sources(self) -> dict:
         return {
@@ -95,7 +98,7 @@ class ClientWorkspace:
                 for task_id, fact in self.facts.items()
                 if fact.task.status == "done"
             ],
-            "new_since_yesterday": self.new_sources(),
+            "new_sources": self.new_sources(),
         }
 
     def get_task(self, task_id: str) -> dict:

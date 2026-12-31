@@ -8,7 +8,7 @@ Real failures, newest first.
 
 **Cause.** The prompt had no place for it. New work due by tomorrow is a task, and work "promised" for a later day is a commitment, but this was asked for, not promised. The validator demanded late tasks and finished work, because code can see those in the tracker. It never asked what happened to a new email.
 
-**Fix.** Commitments now include work that was asked for. Every email or transcript from yesterday or today must be used in the plan, or listed in `no_action` with a reason. Otherwise the plan is rejected and Claude corrects it. Code can't judge whether the reason is right, but the reason is saved and a person can read it. A request due later is the 14th eval case. The fix is tested with scripted answers only; the next eval has to show it with the real model.
+**Fix.** Commitments now include work that was asked for. Every new email or transcript must be used in the plan, or listed in `no_action` with a reason. Otherwise the plan is rejected and Claude corrects it. Code can't judge whether the reason is right, but the summary email shows it to a person. After missed mornings, "new" goes back to the client's last plan. A request due later is the 14th eval case. In an eval with the real Haiku, 3 of 3 runs kept that request as a commitment. The old code was never scored on this case, and in those runs the new check didn't have to reject any plan.
 
 **Tests.** `test_a_new_email_cannot_be_skipped_in_silence`, and case 14 in `test_each_case_fails_when_its_part_is_wrong`.
 

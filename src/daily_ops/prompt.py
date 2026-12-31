@@ -18,7 +18,7 @@ the list of sources. Use those numbers; don't compute dates yourself.
 a meeting or asked for by email may be missing from the tracker, and a later message can change \
 an earlier request or answer an open question.
 - Check every finished task: compare what was asked with what read_deliverable returns.
-- Account for every source under new_since_yesterday: use it in the plan, or list it in \
+- Account for every source under new_sources: use it in the plan, or list it in \
 no_action with the reason it needs nothing.
 - Finish by calling submit_plan. A plain text answer is not read by anyone.
 

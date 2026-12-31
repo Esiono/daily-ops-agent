@@ -57,6 +57,19 @@ def test_a_plan_is_remembered_once_however_often_it_is_saved():
     assert [item.id for item in once.open_untracked()] == [ALBUM]
 
 
+def test_after_missed_mornings_older_emails_still_have_to_be_covered(workspace, settings):
+    def new_sources(last_planned):
+        memory = Memory(last_planned=last_planned)
+        rooftop = workspace()
+        later = TODAY + timedelta(days=3)
+        args = (rooftop.client, rooftop.sources.read_tracker(), rooftop.sources, later, settings)
+        return ClientWorkspace(*args, memory).new_sources()
+
+    assert remembered(rooftop_plan()).last_planned == TODAY
+    assert new_sources(None) == new_sources(TODAY + timedelta(days=2)) == []
+    assert "email:rooftop-hours" in new_sources(TODAY - timedelta(days=1))
+
+
 def test_the_same_task_worded_differently_is_not_issued_again(second_day):
     plan = rooftop_plan()
     plan["tasks"][2]["title"] = "Create Facebook album with Alder Street photos"
@@ -151,7 +164,7 @@ def test_old_notes_expire():
     forget_old(memory, TODAY + timedelta(days=30), 30)
     assert len(memory.items) == 3 and len(memory.corrections) == 1
     forget_old(memory, TODAY + timedelta(days=31), 30)
-    assert memory == Memory()
+    assert memory.items == memory.corrections == []
 
 
 def test_a_tracker_task_that_is_no_longer_late_is_closed():
