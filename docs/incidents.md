@@ -2,6 +2,16 @@
 
 Real failures, newest first.
 
+## 2026-12-31: a task due on January 2, 2027 was saved as due in 2026
+
+**Symptom.** On the last day of the year, an invented client asked by email for ads to be live by January 2. The agent gave the work out with the due date 2026-01-02. The date made it look very late, so it came out with high priority. We found it the same evening, by reading the plan. The title had the right day, and the work went out two days early.
+
+**Cause.** The email names the day without a year, and the agent wrote the current one. Our validator then made it worse. The trace shows that the first plan had a commitment that the validator called "due already, so make it a task". That plan isn't saved, but the wrong year is the likely reason. No sample day had crossed New Year before.
+
+**Fix.** A due date from before its source was written is now rejected, with a message to check the year. The prompt says that a day without a year means the next one after the source was written.
+
+**Tests.** `test_a_due_date_with_the_wrong_year_is_sent_back`.
+
 ## 2026-12-27: a client's request was left out of the plan, and the run said "succeeded"
 
 **Symptom.** On the third scheduled morning, an invented client asked by email for a closed-for-training notice and a website banner, due two days later. The plan had no task, question or commitment for it. We found it a day later, by reading the saved plans by hand. The sample tracker got the task the next day, so nothing was lost here. For a real client it could have been.

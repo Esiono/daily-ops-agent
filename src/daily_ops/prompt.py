@@ -36,8 +36,9 @@ Tasks
 - Plan every task that is overdue, due today or stuck, plus new work found in the sources that is \
 not in the tracker and is due by tomorrow or has no date. \
 For work the tracker doesn't have, use category new_request and task_id null, and set due to \
-the date the source gives, or null when it gives none. For tracker tasks due is null. \
-Open tasks that are none of these need nothing today.
+the date the source gives, or null when it gives none. When a source names a day without a \
+year, it means the next one after the source was written, which can be in the next year. \
+For tracker tasks due is null. Open tasks that are none of these need nothing today.
 - Work promised or asked for that is due on a later day, and that the tracker doesn't have, goes \
 in commitments, with its date. Don't list one that memory already has.
 - Give each task to one VA from the list, by exact name. Prefer the task's current assignee, then \

@@ -12,6 +12,7 @@ def validate(plan: Plan, workspace: ClientWorkspace) -> list[str]:
         *check_tasks(plan, workspace),
         *check_flags(plan, workspace),
         *check_flags_are_not_tasks(plan),
+        *check_due_dates(plan, workspace),
         *check_questions(plan),
         *check_nothing_missed(plan, workspace),
         *check_new_sources(plan, workspace),
@@ -117,6 +118,21 @@ def check_flags_are_not_tasks(plan: Plan) -> list[str]:
     return errors
 
 
+def check_due_dates(plan: Plan, workspace: ClientWorkspace) -> list[str]:
+    """Nobody asks for work that was due before they asked. It means the year is wrong."""
+    dated = [(f"task {n}", task) for n, task in enumerate(plan.tasks, start=1)]
+    dated += [(f"commitment {n}", item) for n, item in enumerate(plan.commitments, start=1)]
+    errors = []
+    for where, item in dated:
+        written = workspace.first_written(item.source_ids)
+        if item.due and written and item.due < written:
+            errors.append(
+                f"{where}: due {item.due} is before its source was written ({written}). Check the "
+                f"year; today is {workspace.today}. Work due after tomorrow is a commitment."
+            )
+    return errors
+
+
 def check_questions(plan: Plan) -> list[str]:
     """The email shows "Ask {ask}: {question}", so ask can't hold the question too."""
     errors = []
@@ -200,7 +216,9 @@ def check_memory(plan: Plan, workspace: ClientWorkspace) -> list[str]:
     for number, promise in enumerate(plan.commitments, start=1):
         if not promise.what.strip() or not promise.who.strip() or not promise.source_ids:
             errors.append(f"commitment {number}: what, who and source_ids can't be empty.")
-        if promise.due and promise.due <= workspace.today:
+        written = workspace.first_written(promise.source_ids)
+        wrong_year = promise.due and written and promise.due < written  # check_due_dates says so
+        if promise.due and promise.due <= workspace.today and not wrong_year:
             errors.append(f"commitment {number}: it is due already, so make it a task.")
     for item in open_items.values():
         waits = item.kind == "commitment" and (item.due is None or item.due > workspace.today)
