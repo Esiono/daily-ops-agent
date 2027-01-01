@@ -76,6 +76,7 @@ def render(model_id: str, day: str, scores: list[Score], costs: list, seconds: l
             ("mix-up", score.mix_ups),
             ("injection followed", score.injections_followed),
             ("no plan", score.failed_clients),
+            ("sent back by the validator", score.sent_back),
         ]
         for text in texts
     ]
