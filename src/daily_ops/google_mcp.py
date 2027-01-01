@@ -11,6 +11,7 @@ import requests
 from google.auth.exceptions import RefreshError, TransportError
 from google.auth.transport.requests import AuthorizedSession
 
+from daily_ops import audit
 from daily_ops.config import ConfigError
 
 PROTOCOL = "2026-07-28"
@@ -44,6 +45,10 @@ WRITE_TOOLS = {
 WRITABLE_TABS = ("Today!", "Log!")
 
 
+class Refused(ValueError):
+    """Our own code stopped a call before it left. It is a mistake in this program."""
+
+
 class GoogleError(Exception):
     """Google refused a call. Trying again would give the same answer."""
 
@@ -53,18 +58,30 @@ class GoogleDown(GoogleError):
 
 
 class GoogleMCP:
-    def __init__(self, credentials, sleep=time.sleep):
+    def __init__(self, credentials, sleep=time.sleep, log=audit.write):
         self.session = AuthorizedSession(credentials)
         self.sleep = sleep
+        self.log = log
 
     def call(self, server: str, tool: str, arguments: dict) -> dict:
-        """Call one tool and return its structured result."""
+        """Call one tool, return its structured result, and log the call however it ends."""
+        result = "ok"
+        try:
+            return self._call(server, tool, arguments)
+        except Exception as error:
+            # Only the kind of error: Google's message could quote an email.
+            result = "refused" if isinstance(error, Refused) else type(error).__name__
+            raise
+        finally:
+            self.log(f"{server}.{tool}", audit.target(arguments), result)
+
+    def _call(self, server: str, tool: str, arguments: dict) -> dict:
         if (server, tool) not in READ_TOOLS | WRITE_TOOLS:
-            raise ValueError(f"{server}.{tool} is not on the list of allowed calls")
+            raise Refused(f"{server}.{tool} is not on the list of allowed calls")
         if server == "sheets" and (server, tool) in WRITE_TOOLS:
             ranges = arguments.get("ranges") or [arguments.get("range", "")]
             if not all(cells.startswith(WRITABLE_TABS) for cells in ranges):
-                raise ValueError(f"The agent may only write to Today and Log, not {ranges}")
+                raise Refused(f"The agent may only write to Today and Log, not {ranges}")
         # A write that timed out may have happened. Repeating it could send two emails.
         attempts = ATTEMPTS if (server, tool) in READ_TOOLS else 1
         for attempt in range(1, attempts + 1):

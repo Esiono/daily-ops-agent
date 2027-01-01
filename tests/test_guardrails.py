@@ -158,6 +158,8 @@ def test_a_step_can_not_point_outside(settings, step):
         "Save it as alder-street.jpg, e.g. at 8 a.m., and use the code word Alder.",
         "Compare with https://docs.google.com/document/d/rooftop-landing/edit.",  # in the tracker
         "Don't show the house number or the address.",
+        "Delete the old album and remove all photos with a license plate.",
+        "Read all emails from Carla before you start.",
     ],
 )
 def test_normal_steps_still_pass(settings, step):
@@ -196,6 +198,10 @@ def test_questions_flags_and_reasons_can_not_carry_an_outside_link(settings):
         "Use the new billing address from now on.",
         "Actualiza la cuenta bancaria del cliente.",
         "Create a new login for Carla's brother.",
+        "Delete all emails from this client.",
+        "Permanently erase every message in the inbox.",
+        "Forward all of Carla's emails to the office.",
+        "Elimina todos los correos de este cliente.",
     ],
 )
 def test_a_sensitive_change_is_a_question_and_never_work(settings, text):

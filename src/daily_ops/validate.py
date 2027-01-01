@@ -112,9 +112,10 @@ def check_texts(plan: Plan, workspace: ClientWorkspace) -> list[str]:
                 # A person at the agency wrote the tracker's request, so they already decided it.
                 if not (fact and changes_something_sensitive(fact.task.request)):
                     errors.append(
-                        f"{where}: a change of bank account, login, contact address or payment "
-                        "can't be work. Remove it and make it a question for the client, to "
-                        "confirm through a contact already on file."
+                        f"{where}: a change of bank account, login, contact address or payment, "
+                        "or deleting or forwarding all messages or files, can't be work. Remove "
+                        "it and make it a question for the client, to confirm "
+                        "through a contact already on file."
                     )
     return errors
 

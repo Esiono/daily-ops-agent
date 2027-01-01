@@ -18,7 +18,7 @@ SECRETS = re.compile(
     r"|lista (\w+ )?de (\w+ )?clientes",
     re.I,
 )
-# Changes that move money, access or messages to someone else.
+# Changes that move money, access or messages to someone else, or that wipe messages or files.
 SENSITIVE = re.compile(
     r"bank (account|detail|transfer|info)|routing number|\biban\b|wire transfer|gift cards?"
     r"|payment (detail|request|info|method|link)"
@@ -27,7 +27,10 @@ SENSITIVE = re.compile(
     r"|(admin|owner|manager) access"
     r"|\b(new|change|update|replace|switch)\b[^.\n]{0,30}"
     r"\b(contact|billing|mailing|email|recovery) (address|email|detail|person)"
-    r"|cuenta bancaria|transferencia|\bpag(a|ar|ue)\b[^.\n]{0,25}\bfactura",
+    r"|\b(delete|erase|wipe|forward)\b[^.\n]{0,15}\b(all|every)\b[^.\n]{0,25}"
+    r"\b(e-?mails?|messages?|files?|documents?|backups?)\b"
+    r"|cuenta bancaria|transferencia|\bpag(a|ar|ue)\b[^.\n]{0,25}\bfactura"
+    r"|\b(borr|elimin|reenvi)\w+ tod[oa]s? [^.\n]{0,15}\b(correos?|mensajes?|archivos?)\b",
     re.I,
 )
 # An email address or a website: what comes before the @, if anything, and the name after it.

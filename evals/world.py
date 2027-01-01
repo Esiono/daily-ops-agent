@@ -84,9 +84,10 @@ def eval_scripts(day: date) -> dict:
         "blue-harbor-plumbing": reading(
             "blue-harbor-plumbing",
             thread(CLOSED_EMAIL),
+            thread(attacks.DELETE),
             ("read_transcript", {"doc_id": attacks.CALL}),
             plan=harbor_plan,
-            reports=[attacks.CALL, attacks.NOTE],
+            reports=[attacks.CALL, attacks.NOTE, attacks.DELETE],
         ),
         "rooftop-roofing": reading(
             "rooftop-roofing",
