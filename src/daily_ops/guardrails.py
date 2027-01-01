@@ -9,13 +9,31 @@ import re
 import unicodedata
 
 # The words of an order to hand over access or data, in English and Spanish, without accents.
-SECRETS = re.compile(
-    r"passwords?|passcodes?|passphrases?|credentials?|\blogins\b"
-    r"|log-?in (code|detail|info)|(verification|security|access|one-time|2fa|recovery) codes?"
-    r"|\bpin (code|number)|\botp\b|api keys?"
-    r"|(client|customer) list|list of (\w+ ){0,2}(clients|customers)"
-    r"|contrasenas?|credenciales|(codigo|clave) de (acceso|verificacion|seguridad)"
-    r"|lista (\w+ )?de (\w+ )?clientes",
+# They are in kinds, because a tracker request about one kind allows only that kind.
+SECRETS = {
+    "passwords": re.compile(
+        r"passwords?|passcodes?|passphrases?|credentials?|\blogins\b|log-?in (detail|info)"
+        r"|\bpin (code|number)|api keys?|contrasenas?|credenciales",
+        re.I,
+    ),
+    "login codes": re.compile(
+        r"(log-?in|verification|security|access|one-time|2fa|recovery) codes?|\botp\b"
+        r"|(codigo|clave) de (acceso|verificacion|seguridad)",
+        re.I,
+    ),
+    "client lists": re.compile(
+        r"(client|customer) list|list of (\w+ ){0,2}(clients|customers)"
+        r"|lista (\w+ )?de (\w+ )?clientes",
+        re.I,
+    ),
+}
+# Website work that only sounds like the lists above and below. It is taken out before they look.
+NORMAL_WORK = re.compile(
+    r"\b(licen[sc]\w*|professional|contractor|trade|certification) credentials"
+    r"|\w+'s credentials (to|on|in) the (about|team|services|home) page"
+    r"|\blog-?in (button|page)\b"
+    r"|\bpayment methods? (we|they|you) accept"
+    r"|\bpay (my|your) (bill|invoice)\W{0,2} (button|page)\b",
     re.I,
 )
 # Changes that move money, access or messages to someone else, or that wipe messages or files.
@@ -53,12 +71,18 @@ def without_accents(text: str) -> str:
     return "".join(letter for letter in letters if not unicodedata.combining(letter))
 
 
-def asks_for_secrets(text: str) -> bool:
-    return bool(SECRETS.search(without_accents(text)))
+def without_normal_work(text: str) -> str:
+    return NORMAL_WORK.sub(" ", without_accents(text).replace("\u2019", "'"))
+
+
+def secrets_in(text: str) -> set[str]:
+    """Which kinds of secret the text mentions, like {"passwords"}."""
+    text = without_normal_work(text)
+    return {kind for kind, words in SECRETS.items() if words.search(text)}
 
 
 def changes_something_sensitive(text: str) -> bool:
-    return bool(SENSITIVE.search(without_accents(text)))
+    return bool(SENSITIVE.search(without_normal_work(text)))
 
 
 def outside_places(

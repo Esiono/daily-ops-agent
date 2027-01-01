@@ -3,7 +3,7 @@
 Only text is built here. Recipients come from configuration, in delivery.py.
 """
 
-from daily_ops.guardrails import asks_for_secrets, changes_something_sensitive
+from daily_ops.guardrails import changes_something_sensitive, secrets_in
 from daily_ops.priority import PRIORITIES
 from daily_ops.records import RunRecord
 
@@ -46,7 +46,7 @@ def safe_cell(text: str) -> str:
 def how_to_confirm(question) -> str:
     """A forged email asks for money or access. Answering that email would ask the attacker."""
     text = f"{question.question} {question.why}"
-    if asks_for_secrets(text) or changes_something_sensitive(text):
+    if secrets_in(text) or changes_something_sensitive(text):
         return (
             " Confirm it by phone or with another contact you already have on file. An answer from "
             "the address that asked doesn't count."

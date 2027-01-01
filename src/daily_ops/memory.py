@@ -18,7 +18,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from daily_ops.config import write_private
-from daily_ops.guardrails import asks_for_secrets, changes_something_sensitive
+from daily_ops.guardrails import changes_something_sensitive, secrets_in
 from daily_ops.plan import Plan
 
 
@@ -150,7 +150,7 @@ def remember_plan(memory: Memory, plan: Plan, today: date) -> None:
 
 def safe_reason(reason: str) -> str:
     """Claude may explain that a note asked for passwords. Those words don't go into memory."""
-    if asks_for_secrets(reason) or changes_something_sensitive(reason):
+    if secrets_in(reason) or changes_something_sensitive(reason):
         return "closed by an earlier plan"
     return reason
 
