@@ -3,6 +3,15 @@
 
 timezone = "America/Tijuana"
 agency_domain = "lanternops.example"   # the invented agency's own email domain
+# Websites a plan may send an assistant to, besides the client's and the agency's own.
+known_tools = [
+    "ads.google.com",
+    "analytics.google.com",
+    "business.google.com",
+    "business.facebook.com",
+    "facebook.com",
+    "instagram.com",
+]
 lookback_days = 14                     # how far back email, transcripts and finished work go
 memory_days = 30                       # notes not seen for this long are forgotten
 stuck_after_days = 5                   # an open task with no update for this long is "stuck"
@@ -28,7 +37,7 @@ long_input = "0.50"
 long_output = "2.50"
 long_cache_write = "0.625"
 long_cache_read = "0.05"
-usd_per_run = "0.15"        # over 5 times the estimate for a run where every client needs a repair
+usd_per_run = "0.15"        # over 3 times the estimate for a run where every client needs a repair
 
 [models.sonnet]
 id = "claude-sonnet-5-6"

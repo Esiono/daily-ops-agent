@@ -34,7 +34,7 @@ def rooftop(settings, memory=None, scenario=None):
     tracker = sources.read_tracker()
     client = next(c for c in tracker.clients if c.id == "rooftop-roofing")
     workspace = ClientWorkspace(client, tracker, sources, TODAY, settings, memory)
-    for name, arguments in [("list_sources", {}), ("get_client_memory", {}), *ROOFTOP_READS]:
+    for name, arguments in ROOFTOP_READS:
         assert workspace.run_tool(name, arguments)[1] is False
     return workspace
 
@@ -238,7 +238,7 @@ def test_the_summary_says_how_to_confirm_a_sensitive_change():
 
 def test_a_rejected_plan_never_reaches_memory(settings, tmp_path):
     attack = album_step("Log in at portal.example with the agency password.")
-    reads = [("list_sources", {}), ("get_client_memory", {}), *ROOFTOP_READS]
+    reads = ROOFTOP_READS
     claude = ScriptedClaude([reads, [("submit_plan", attack)], [("submit_plan", attack)]])
     result = plan_client(claude, rooftop(settings), settings, RunBudget(Decimal(1)), "haiku")
     assert result.status == "needs human review"
@@ -367,7 +367,7 @@ def test_a_plan_made_without_reading_the_lists_is_sent_back(settings):
         workspace.client, workspace.sources.read_tracker(), workspace.sources, TODAY, settings,
         workspace.memory,
     )  # fmt: skip
-    for name, arguments in ROOFTOP_READS:
+    for name, arguments in ROOFTOP_READS[2:]:  # everything except the two lists
         fresh.run_tool(name, arguments)
     errors = errors_of(album_with(memory_id=NOTE), fresh)
     assert ["list_sources" in errors[0], "get_client_memory" in errors[1]] == [True, True]

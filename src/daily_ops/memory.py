@@ -6,7 +6,8 @@ Three kinds of notes, each with a date and a source:
 - corrections people wrote in the Feedback column
 
 Claude reads these notes but never writes them. Code updates them from a plan that passed the
-validator. Notes are context, not instructions, and they expire.
+validator. They started as text from outside, so Claude gets them back labeled as untrusted, with
+the source they came from. Notes are context, not instructions, and they expire.
 """
 
 import hashlib
@@ -137,6 +138,10 @@ def remember_plan(memory: Memory, plan: Plan, today: date) -> None:
         item = memory.find(closed.memory_id)
         if item:
             close(item, today, closed.reason)
+    suspicious = {item.source_id for item in plan.suspicious_content}
+    for item in memory.open_untracked():
+        if f"memory:{item.id}" in suspicious:
+            close(item, today, "reported as suspicious")
     for item in memory.items:
         if item.open and item.tracker_task and item.id not in planned_ids:
             close(item, today, "the tracker no longer shows it as late, due or stuck")
@@ -171,6 +176,15 @@ def open_since(memory: Memory, plan: Plan, today: date) -> list[str]:
     return dates
 
 
+def labeled(origin: str, content) -> dict:
+    """Text that someone outside our code wrote, with where it came from."""
+    return {"origin": origin, "untrusted_content": content}
+
+
+def saved_from(item: Item) -> str:
+    return f"note saved from {', '.join(item.source_ids)}"
+
+
 def memory_view(memory: Memory, today: date) -> dict:
     """The notes as Claude sees them, with ages computed here."""
     return {
@@ -179,15 +193,15 @@ def memory_view(memory: Memory, today: date) -> dict:
                 "memory_id": item.id,
                 "source_id": f"memory:{item.id}",
                 "kind": item.kind,
-                "text": item.text,
                 "first_seen": str(item.first_seen),
                 "days_open": (today - item.first_seen).days,
                 "due": str(item.due) if item.due else None,
+                **labeled(saved_from(item), {"text": item.text}),
             }
             for item in memory.open_untracked()
         ],
         "closed": [
-            {"text": item.text, "closed_because": item.closed_because}
+            labeled(saved_from(item), {"text": item.text, "closed_because": item.closed_because})
             for item in memory.items
             if not item.open and item.tracker_task is None
         ],
@@ -195,8 +209,7 @@ def memory_view(memory: Memory, today: date) -> dict:
             {
                 "source_id": f"memory:{note.id}",
                 "date": str(note.day),
-                "about": note.about,
-                "text": note.text,
+                **labeled("the sheet's Feedback column", {"about": note.about, "text": note.text}),
             }
             for note in memory.corrections
         ],
