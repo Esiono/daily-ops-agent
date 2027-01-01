@@ -6,9 +6,11 @@
 
 *Real answers from a [saved test](evals/results/2026-12-30-claude-haiku-5-5-173038.json), shortened. The agency, its clients and their messages are invented. The accounts, the schedule and the AI are real.*
 
-<!-- GAP: screen recording (20 to 30 seconds). Add it here before v1.0.0. -->
-
 **[See this morning's run](https://esiono.github.io/daily-ops-agent/)** | [What I can automate for you](#what-i-can-automate-for-you) | [Contact](#contact)
+
+![The public page after the run of December 31, 2026: a headline with the day's result, one task with its steps, a finished page with a missing price, a question for the client, two suspicious emails it did not follow, and the steps it took.](docs/images/live-page.gif)
+
+*The public page after the run of December 31, 2026. That day it ran in the evening, after the alert test shown below.*
 
 ## What runs without anyone touching it
 
@@ -17,6 +19,11 @@
 3. **Checks** the plan with ordinary code: every task must point to a real source, and nothing new can be skipped without a reason.
 4. **Delivers** the list to a Google Sheet, email and Telegram.
 5. **Warns a person** if something fails, or if the morning run never happened.
+
+| The list arrives at 7:01 | And if the run never starts |
+|---|---|
+| ![Telegram messages of December 25 and 26 at 7:01: 5 tasks and 4 flags with the top priorities, then 0 tasks and 3 flags](docs/images/telegram-morning.png) | ![Telegram alert of December 31: today's run never started, check that its schedule is enabled in AWS](docs/images/telegram-alert.png) |
+| Real messages from the first two scheduled mornings | A real alert. I switched the schedule off on purpose to test it |
 
 | Mornings run on schedule | Planted problems found, in tests on sample data | Time per morning | AI cost per morning |
 |---|---|---|---|

@@ -43,7 +43,7 @@ function show(id) {
 // The top of the page
 
 function headline(run) {
-  const day = run.date === todayInTijuana() ? "This morning" : `On ${longDate(run.date)}`;
+  const day = run.date === todayInTijuana() ? "Today" : `On ${longDate(run.date)}`;
   if (run.status === "running") return `${day} the agent started its run.`;
   if (run.status === "failed") return `${day} the run stopped before it finished.`;
   const flags = run.flags ? ` and flagged ${plural(run.flags, "finished job")}` : "";
