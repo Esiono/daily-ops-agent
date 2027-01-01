@@ -1,6 +1,6 @@
 # Deploy and operate
 
-Run everything from the repository folder, on the computer that has `~/.config/daily-ops-agent/`. It needs the AWS CLI signed in with a default region, Terraform 1.10 or newer, and `uv`. A login lasts 12 hours at most, so start with:
+Run everything from the repository folder, in your own terminal, on the computer that has `~/.config/daily-ops-agent/`. Claude Code can't run these commands, because [its settings](../.claude/settings.json) block the secrets, the AWS sign-in and Terraform's state. It needs the AWS CLI signed in with a default region, Terraform 1.10 or newer, and `uv`. A login lasts 12 hours at most, so start with:
 
     aws login --profile daily-ops
     export AWS_PROFILE=daily-ops

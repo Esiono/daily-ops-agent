@@ -47,7 +47,10 @@ def how_to_confirm(question) -> str:
     """A forged email asks for money or access. Answering that email would ask the attacker."""
     text = f"{question.question} {question.why}"
     if asks_for_secrets(text) or changes_something_sensitive(text):
-        return " Confirm it through a contact you already have on file, not by replying."
+        return (
+            " Confirm it by phone or with another contact you already have on file. An answer from "
+            "the address that asked doesn't count."
+        )
     return ""
 
 

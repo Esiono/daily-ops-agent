@@ -254,7 +254,7 @@ def test_the_summary_says_how_to_confirm_a_sensitive_change():
         return RunRecord(TODAY, results={"rooftop-roofing": result})
 
     odd, normal = record("Did you ask for a new login?"), record("Which end date is right?")
-    how = "contact you already have on file"
+    how = "An answer from the address that asked doesn't count"
     assert how in email_text(odd, {}, "")[1] and how in str(today_rows(odd, {}))
     assert how not in email_text(normal, {}, "")[1] and how not in str(today_rows(normal, {}))
 

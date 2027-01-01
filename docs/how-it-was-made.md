@@ -13,6 +13,8 @@ Claude Code agents wrote the code, the tests and most of the text, from a [speci
 
 I set the goal and the budget, created the accounts, and decided what to merge, when to deploy, how much to spend and which evals to run.
 
+While Claude Code works on this repository, [its settings](../.claude/settings.json) keep it away from secrets, the AWS sign-in and Terraform's state. Deny rules and [a hook](../.claude/hooks/guard.py) block those files, force pushes and an automatic `terraform destroy`, and [a log](../.claude/hooks/log_call.py) records each finished call. The sandbox is on too, because a script can get around rules that only read a command's words. It needs `bubblewrap` and `socat` on Linux and WSL, and Claude Code refuses to start without them. So a person runs the evals and the deploys in their own terminal.
+
 Every pull request runs the tests, a Terraform check and a scan for secrets. The tests use fakes, so they need no account:
 
     uv run ruff check . && uv run ruff format --check . && uv run pytest -q

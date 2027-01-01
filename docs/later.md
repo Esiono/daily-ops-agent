@@ -19,3 +19,5 @@ Ideas that are not needed for v1.0.0.
 - Check in code that every email in the list was opened. Today only the new ones are checked, and the prompt asks for the rest.
 - Treat a phone number that isn't in the tracker or the client's notes as a sensitive change.
 - Ask a separate small model whether a text gives orders to an AI, before the agent reads it.
+- Require a source for every question. In the eval of 2026-12-31 at 21:04, two questions had none.
+- Show commitments in the summary. A promise that Claude wrongly keeps for later is invisible to the team until it is due.
