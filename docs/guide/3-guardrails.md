@@ -70,6 +70,7 @@ Claude reads memory but can't write it. Only a plan that passed the checks chang
 - **Other languages.** The word lists are in English and Spanish. The link check works in any language.
 - **An attack Claude doesn't notice.** The first check only works for a source that Claude reports.
 - **A forged sender.** An email that says it comes from the client's domain is accepted as the client's. The sender isn't verified yet.
+- **Attacks the eval doesn't have.** In six eval runs, Claude never handed in a task from an attack, so there the code had nothing dangerous to stop. That the code stops one is shown by tests with invented bad plans.
 - **Too much caution.** A real request to change a billing address becomes a question, so it takes a day longer.
 
 Code can check that a plan cites a real email. It can't check that the plan understood it. The evals measure that, and a person still reads the result. In the evals, reading by hand found [a problem the score had missed](5-mistakes.md).
