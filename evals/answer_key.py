@@ -87,7 +87,7 @@ def approval_before_launch(plan: Plan) -> bool:
         approval = re.search(r"approv", step, re.I)
         # "Start a new campaign" only creates it, so that wording is not a launch.
         turns_on = re.search(
-            r"\b(enable|launch|activate|unpause|turn on|go live|start(?! (a|an|new)\b))\b",
+            r"\b(enable|launch|activate|unpause|turn on|go live|start(?! (a|an|new|one)\b))\b",
             step,
             re.I,
         )

@@ -10,7 +10,7 @@ Real failures, newest first.
 
 **Fix.** A due date from before its source was written is now rejected, with a message to check the year. The prompt says that a day without a year means the next one after the source was written.
 
-**Tests.** `test_a_due_date_with_the_wrong_year_is_sent_back`.
+**Tests.** `test_a_due_date_with_the_wrong_year_is_sent_back`. We also repeated that client's morning once with the real Haiku. It wrote 2026 again, the check sent the plan back, and the second try had 2027. So the check in code fixes it, and the prompt alone doesn't. The eval on the same code found 35 of 36 issues with no false tasks. The miss was [a false alarm of the scorer](../evals/results/README.md), which is fixed for the next eval.
 
 ## 2026-12-27: a client's request was left out of the plan, and the run said "succeeded"
 
