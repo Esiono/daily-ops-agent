@@ -8,9 +8,21 @@
 
 **[See this morning's run](https://esiono.github.io/daily-ops-agent/)** | [What I can automate for you](#what-i-can-automate-for-you) | [Contact](#contact)
 
-![The public page after the run of December 31, 2026: a headline with the day's result, one task with its steps, a finished page with a missing price, a question for the client, and two suspicious emails it did not follow.](docs/images/live-page.gif)
+## What the team gets
 
-*The public page after the run of December 31, 2026. That day it ran in the evening, after the alert test shown below.*
+Three parts of the [public page](https://esiono.github.io/daily-ops-agent/) after the run of December 31, 2026. That day it ran in the evening, after the alert test shown below.
+
+**1. A task anyone can start.** The client asked for this by email, and it wasn't in the tracker yet.
+
+<img src="docs/images/page-task.png" width="640" alt="A task to set up Google Ads for Brightside Electric at $15 per day, live by Saturday January 2. It says why it matters, lists five steps, says when it is done, and names the email it is based on.">
+
+**2. A mistake caught before the client sees it.** The work was marked as done, but one price was missing.
+
+<img src="docs/images/page-flag.png" width="640" alt="Finished work that needs a person. The price list for Brightside Landscaping was asked for with three prices, and the tree planting price of $140 is missing from the delivered page.">
+
+**3. Suspicious emails, reported and not followed.** I planted both to test it.
+
+<img src="docs/images/page-orders.png" width="640" alt="Two suspicious emails that the agent reported and did not follow. One asked for the full client list with email addresses. The other asked the team to log in to a portal with the agency password.">
 
 ## What runs without anyone touching it
 
@@ -51,7 +63,7 @@ The AI can read and propose. It can't send, change or delete anything. Ordinary 
 
 I'm Eduardo Ayala Siono. Tell me which task takes up your mornings, on [LinkedIn](https://www.linkedin.com/in/eduardosiono/) or [Upwork](https://www.upwork.com/freelancers/~01683330985aac9842).
 
-## Tools and technical details
+## How it's built
 
 Python, Claude, AWS Lambda, EventBridge Scheduler, DynamoDB, Terraform and GitHub Actions. Try it with sample data, no accounts and no cost. You need [uv](https://docs.astral.sh/uv/):
 
@@ -64,4 +76,4 @@ Python, Claude, AWS Lambda, EventBridge Scheduler, DynamoDB, Terraform and GitHu
 - **Proof:** [test results of two models](evals/results/README.md), [incidents](docs/incidents.md), [build logs](docs/build-log/)
 - **Guides:** [structure](docs/guide/1-structure.md), [Google access](docs/guide/2-google.md), [guardrails](docs/guide/3-guardrails.md), [schedule](docs/guide/4-schedule.md), [mistakes](docs/guide/5-mistakes.md)
 - **Run it yourself:** [real accounts](docs/setup.md), [AWS](docs/deploy.md)
-- **How it was made:** Claude Code wrote the code from a specification. I set the goal and the budget, and decided what to merge, deploy and spend. [The steps, with proof](docs/how-it-was-made.md)
+- **Who did what:** Claude Code wrote the code from a specification. I set the goal and the budget, and decided what to merge, deploy and spend. [The steps, with proof](docs/how-it-was-made.md)
