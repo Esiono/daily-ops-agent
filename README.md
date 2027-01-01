@@ -40,13 +40,11 @@ The AI can read and propose. It can't send, change or delete anything. Ordinary 
 | You don't trust AI with real accounts | Limits in code, and a person for the unclear cases | [Guardrails](docs/guide/3-guardrails.md) |
 | Automations break and nobody notices | Alerts, and a second check that the job really ran | [Schedule and alerts](docs/guide/4-schedule.md) |
 
-This is my own project, and no client uses it yet. [What would change for your business](docs/for-your-business.md), and a careful way to start.
-
 ## Contact
 
-I'm Eduardo Siono. Tell me which task takes up your mornings, on [LinkedIn](https://www.linkedin.com/in/eduardosiono/) or [Upwork](https://www.upwork.com/freelancers/~01683330985aac9842).
+I'm Eduardo Ayala Siono. Tell me which task takes up your mornings, on [LinkedIn](https://www.linkedin.com/in/eduardosiono/) or [Upwork](https://www.upwork.com/freelancers/~01683330985aac9842).
 
-## For engineers
+## Tools and technical details
 
 Python, Claude, AWS Lambda, EventBridge Scheduler, DynamoDB, Terraform and GitHub Actions. Try it with sample data, no accounts and no cost. You need [uv](https://docs.astral.sh/uv/):
 
