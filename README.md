@@ -8,7 +8,7 @@
 
 **[See this morning's run](https://esiono.github.io/daily-ops-agent/)** | [What I can automate for you](#what-i-can-automate-for-you) | [Contact](#contact)
 
-![The public page after the run of December 31, 2026: a headline with the day's result, one task with its steps, a finished page with a missing price, a question for the client, two suspicious emails it did not follow, and the steps it took.](docs/images/live-page.gif)
+![The public page after the run of December 31, 2026: a headline with the day's result, one task with its steps, a finished page with a missing price, a question for the client, and two suspicious emails it did not follow.](docs/images/live-page.gif)
 
 *The public page after the run of December 31, 2026. That day it ran in the evening, after the alert test shown below.*
 

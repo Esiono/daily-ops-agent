@@ -1,6 +1,6 @@
 # 4. Scheduling it and knowing when it breaks
 
-> The first six scheduled mornings, December 25 to 30, ran on their own. Three of the four failure drills have passed on AWS: a disabled Claude key, a removed Google sign-in and a transcript without text. The fourth, a switched-off schedule, is next. [The build log](../build-log/M4.md) has the current state.
+> The first six scheduled mornings, December 25 to 30, ran on their own. All four failure drills have sent their alerts: a disabled Claude key, a removed Google sign-in, a transcript without text and a switched-off schedule. [The build log](../build-log/M4.md) has the current state.
 
 ## Three small functions
 

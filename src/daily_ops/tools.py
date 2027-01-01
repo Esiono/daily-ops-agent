@@ -79,6 +79,12 @@ class ClientWorkspace:
         ]
         return emails + [key for key, item in self.transcripts.items() if item.day >= since]
 
+    def first_written(self, source_ids: list[str]) -> date | None:
+        """The day of the oldest email or transcript among these sources."""
+        days = [self.threads[s].messages[0].sent.date() for s in source_ids if s in self.threads]
+        days += [self.transcripts[s].day for s in source_ids if s in self.transcripts]
+        return min(days, default=None)
+
     def list_sources(self) -> dict:
         return {
             "emails": [

@@ -6,7 +6,7 @@
 | [M1](build-log/M1.md) | Sample agency, and the agent on one client | A valid plan from real files |
 | [M2](build-log/M2.md) | Every client, and delivery | Two runs in a row, one delivery |
 | [M3](build-log/M3.md) | Memory, feedback and tests of the model | Saved results for two models |
-| [M4](build-log/M4.md) | AWS, schedule and alerts | Six scheduled mornings, three of four failure drills |
+| [M4](build-log/M4.md) | AWS, schedule and alerts | Six scheduled mornings, and all four failure drills sent their alerts |
 | [M5](build-log/M5.md) | Public page and guides | In progress |
 
 Claude Code agents wrote the code, the tests and most of the text, from a [specification](../SPEC.md). A separate agent ran the live tests and evals, and read the plans by hand, which is how [one real problem](incidents.md) was found that the score had missed.
