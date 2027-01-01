@@ -35,6 +35,8 @@ Tests use fakes for Google, Telegram and Claude, so they run offline and cost no
 
 `.claude/settings.json` also blocks `.env` files, `~/.config/daily-ops-agent`, `~/.aws` and Terraform state, with deny rules, a hook and the sandbox. Every command that needs them is run by Eduardo in his own terminal: evals with `--go`, `daily-ops` commands that use real accounts, `aws` and Terraform `plan`, `apply` and `destroy`. Give him the exact command, and don't work around the block. Force pushes are blocked too.
 
+While a sandboxed command runs, `git status` can list placeholder files such as `.bashrc`. Name the files in `git add`, never `git add .`.
+
 # Secrets and privacy
 
 - Local secrets live outside the repo in `~/.config/daily-ops-agent/`. Deployed secrets live in SSM under `/daily-ops-agent/`. Tell Eduardo which file or parameter to fill in; don't ask him to paste a value in chat.
