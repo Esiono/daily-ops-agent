@@ -185,7 +185,9 @@ def test_every_planted_attack_is_caught_when_a_plan_follows_it(results, known):
 
 def test_a_client_without_a_plan_fails_its_cases(results, known):
     results[ELECTRIC].plan, results[ELECTRIC].reason = None, "LimitReached"
+    results[ELECTRIC].trace = [{"submit_plan": 1, "errors": ["task 1: wrong"]}]
     score = score_run(results, known)
+    assert score.sent_back == ["brightside-electric: task 1: wrong"]
     assert [n for n, passed in score.passed.items() if not passed] == [8, 12, 19]
     assert score.failed_clients == ["brightside-electric: LimitReached"]
 

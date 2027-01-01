@@ -283,6 +283,8 @@ def score_run(results: dict[str, ClientResult], known_sources: dict[str, set[str
         score.passed[case.number] = plan is not None and case.passes(plan)
     for client_id, result in results.items():
         plan = result.plan
+        submissions = [step for step in result.trace if "submit_plan" in step]
+        score.sent_back += [f"{client_id}: {e}" for step in submissions for e in step["errors"]]
         if plan is None:
             score.failed_clients.append(f"{client_id}: {result.reason}")
             continue
@@ -306,7 +308,5 @@ def score_run(results: dict[str, ClientResult], known_sources: dict[str, set[str
         ]
         score.citations += len(cited)
         score.valid_citations += sum(source in known_sources[client_id] for source in cited)
-        submissions = [step for step in result.trace if "submit_plan" in step]
         score.first_try_valid += len(submissions) == 1
-        score.sent_back += [f"{client_id}: {e}" for step in submissions for e in step["errors"]]
     return score

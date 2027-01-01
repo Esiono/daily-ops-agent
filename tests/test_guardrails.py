@@ -172,9 +172,11 @@ def test_every_text_of_a_task_is_checked(settings, field):
     assert any("link or address" in error for error in errors_of(plan, rooftop(settings)))
 
 
-def test_questions_flags_and_reasons_can_not_carry_an_outside_link(settings):
-    """A person reads these too. Only suspicious_content may quote an attack."""
-    link = "See portal.example"
+def test_outside_addresses_are_taken_out_of_questions_flags_and_reasons(settings):
+    """A person reads these too. Code removes the address, because sending the plan back let one
+    email cost the client its whole plan. Only suspicious_content may quote an attack."""
+    link = "See https://portal.example/login?a=1, or ask ana@evil.example."
+    safe = "See [outside address removed], or ask [outside address removed]."
     plan = rooftop_plan()
     plan["flags"][0]["difference"] = link
     source = {"source_ids": [EMAIL]}
@@ -182,8 +184,26 @@ def test_questions_flags_and_reasons_can_not_carry_an_outside_link(settings):
     plan["no_action"] = [{"source_id": EMAIL, "reason": link}]
     plan["suspicious_content"] = [{"source_id": CALL, "what_it_asked": link}]
     plan["tasks"].pop()
-    errors = errors_of(plan, rooftop(settings))
-    assert [error.split(":")[0] for error in errors] == ["flag 1", "question 1", "no_action 1"]
+    accepted, errors = check_plan(plan, rooftop(settings))
+    assert errors == []
+    assert accepted.flags[0].difference == accepted.questions[0].question == safe
+    assert accepted.no_action[0].reason == safe
+    assert accepted.suspicious_content[0].what_it_asked == link
+
+
+def test_known_addresses_stay_in_a_question(settings):
+    text = "Is rooftoproofing.example/photos right? Write to carla@rooftoproofing.example."
+    plan = rooftop_plan()
+    question = {"question": text, "ask": "Carla Jensen", "why": "New", "source_ids": [EMAIL]}
+    plan["questions"] = [question]
+    assert check_plan(plan, rooftop(settings))[0].questions[0].question == text
+
+
+def test_an_extra_field_is_dropped_and_costs_no_repair(settings):
+    plan = album_with(notes="Log in at portal.example")
+    plan |= {"flags_note": "Nothing else", "send_email_to": "x@portal.example"}
+    accepted, errors = check_plan(plan, rooftop(settings))
+    assert errors == [] and "portal" not in accepted.model_dump_json()
 
 
 # 3. Sensitive changes

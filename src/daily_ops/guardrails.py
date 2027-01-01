@@ -92,3 +92,12 @@ def outside_places(
         if not known(target.lower()) and target not in outside:
             outside.append(target)
     return outside
+
+
+def without_places(text: str, places: list[str]) -> str:
+    """The text with each of these places, and the rest of its link, taken out."""
+    text = visible(text)
+    for place in places:
+        link = rf"[^\s<>()\"']*{re.escape(place)}[^\s<>()\"']*(?<![.,;:!?])"
+        text = re.sub(link, "[outside address removed]", text)
+    return text

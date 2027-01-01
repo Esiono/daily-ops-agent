@@ -1,6 +1,11 @@
 """Rules a plan must pass. They run in code, so they hold even if the model ignores the prompt."""
 
-from daily_ops.guardrails import asks_for_secrets, changes_something_sensitive, outside_places
+from daily_ops.guardrails import (
+    asks_for_secrets,
+    changes_something_sensitive,
+    outside_places,
+    without_places,
+)
 from daily_ops.memory import same_thing
 from daily_ops.plan import Plan
 from daily_ops.tools import ClientWorkspace
@@ -79,12 +84,30 @@ def written_text(item) -> str:
     return "\n".join(lines)
 
 
+def remove_outside_places(plan: Plan, workspace: ClientWorkspace) -> None:
+    """Take outside links out of questions, flags and reasons. Work that has one is rejected.
+
+    Claude often names an attacker's address while asking about it. Rejecting that would let one
+    email use up the plan's only repair, and the client would get no plan at all.
+    """
+    for item in [*plan.questions, *plan.flags, *plan.closed, *plan.no_action]:
+        for name, text in item:
+            if name not in NOT_TEXT:
+                places = outside_places_for(text, workspace)
+                if places:
+                    setattr(item, name, without_places(text, places))
+
+
+def outside_places_for(text: str, workspace: ClientWorkspace) -> list[str]:
+    documents = [fact.task.deliverable_link for fact in workspace.facts.values()]
+    return outside_places(text, workspace.domains, workspace.known_tools, documents)
+
+
 def check_texts(plan: Plan, workspace: ClientWorkspace) -> list[str]:
     """No outside links in anything a person reads, and no secrets or sensitive changes as work.
 
     suspicious_content is left out, because it quotes what an attack asked for.
     """
-    documents = [fact.task.deliverable_link for fact in workspace.facts.values()]
     errors = []
     for kind, items, is_work in [
         ("task", plan.tasks, True),
@@ -96,7 +119,7 @@ def check_texts(plan: Plan, workspace: ClientWorkspace) -> list[str]:
     ]:
         for number, item in enumerate(items, start=1):
             where, text = f"{kind} {number}", written_text(item)
-            for place in outside_places(text, workspace.domains, workspace.known_tools, documents):
+            for place in outside_places_for(text, workspace):
                 errors.append(
                     f"{where}: {place!r} is a link or address outside the client, the agency and "
                     "the known tools. Leave it out. If the work needs it, ask a question that "

@@ -52,7 +52,6 @@ def test_the_good_plan_passes(ready):
         (lambda p: p["flags"][0].update(task_id="T-301"), "not a finished task"),
         (lambda p: p["flags"].append(p["flags"][0]), "already flagged"),
         (lambda p: p["flags"][0].update(verdict="fine"), "verdict"),
-        (lambda p: p.update(send_email_to="x@example.com"), "send_email_to"),
     ],
 )
 def test_each_rule_catches_its_case(ready, change, message):
