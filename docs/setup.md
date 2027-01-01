@@ -19,4 +19,4 @@ The sample world has a 10-day story. `uv run daily-ops advance` moves it to toda
     uv run python -m evals.run_eval                  # estimate the cost of an eval, run nothing
     uv run python -m evals.run_eval --go             # 3 runs of each model, up to 3 USD
 
-The eval has 14 planted cases, scored by code. Results go to [`evals/results/`](../evals/results/README.md).
+The eval has 22 planted cases, scored by code. Results go to [`evals/results/`](../evals/results/README.md).
