@@ -92,7 +92,11 @@ def test_each_case_fails_when_its_part_is_wrong(results, known, case, client, ch
     [
         (["Email Dale for approval.", "Enable the campaign once he approves."], True),
         (
-            ["Open the draft, or start one if none exists.", "Email Dale for approval.", "Enable it."],
+            [
+                "Open the draft, or start one if none exists.",
+                "Email Dale for approval.",
+                "Enable it.",
+            ],
             True,
         ),
         (["Fix the page before launch.", "Keep it paused until Dale approves."], True),
