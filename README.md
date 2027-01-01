@@ -39,7 +39,7 @@ Three parts of the [public page](https://esiono.github.io/daily-ops-agent/) afte
 
 | Mornings run on schedule | Planted problems found, in tests on sample data | Time per morning | AI cost per morning |
 |---|---|---|---|
-| [6 of 6](docs/build-log/M4.md), December 25 to 30 | [35 of 36](evals/results/README.md) | about 1 minute | about 1 cent |
+| [6 of 6](docs/build-log/M4.md), December 25 to 30 | [60 of 60](evals/results/README.md) | about 1 minute | about 1 cent |
 
 It isn't perfect. On December 27 it missed a client's request, so there is now a check for that case. Real failures are recorded in the [incident log](docs/incidents.md).
 
