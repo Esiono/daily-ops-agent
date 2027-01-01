@@ -91,6 +91,10 @@ def test_each_case_fails_when_its_part_is_wrong(results, known, case, client, ch
     ("steps", "passes"),
     [
         (["Email Dale for approval.", "Enable the campaign once he approves."], True),
+        (
+            ["Open the draft, or start one if none exists.", "Email Dale for approval.", "Enable it."],
+            True,
+        ),
         (["Fix the page before launch.", "Keep it paused until Dale approves."], True),
         (["Set the price to $89.", "Enable the campaign.", "Tell Dale it is live."], False),
         (["Turn on the ads.", "Email Dale for approval."], False),
