@@ -15,3 +15,6 @@ Ideas that are not needed for v1.0.0.
 - Add an eval day that crosses New Year. The eval's fixed day is January 13, so it can't show the wrong year of 2026-12-31.
 - Ask the client before any step that spends money, also when the client's notes don't name who approves.
 - Keep a client's new detail for an existing task as a commitment. In the evals of 2026-12-30, Haiku sometimes wrote such a detail only in `no_action`.
+- Check the sender of each email. Google's `get_thread` returns no SPF, DKIM or DMARC result. `get_message` with `RAW` should include the header that has it, but only for simple emails without attachments. An email without a good result could then only lead to a question.
+- Treat a phone number that isn't in the tracker or the client's notes as a sensitive change.
+- Ask a separate small model whether a text gives orders to an AI, before the agent reads it.
