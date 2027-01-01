@@ -18,6 +18,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from daily_ops.config import write_private
+from daily_ops.guardrails import asks_for_secrets, changes_something_sensitive
 from daily_ops.plan import Plan
 
 
@@ -137,7 +138,7 @@ def remember_plan(memory: Memory, plan: Plan, today: date) -> None:
     for closed in plan.closed:
         item = memory.find(closed.memory_id)
         if item:
-            close(item, today, closed.reason)
+            close(item, today, safe_reason(closed.reason))
     suspicious = {item.source_id for item in plan.suspicious_content}
     for item in memory.open_untracked():
         if f"memory:{item.id}" in suspicious:
@@ -145,6 +146,13 @@ def remember_plan(memory: Memory, plan: Plan, today: date) -> None:
     for item in memory.items:
         if item.open and item.tracker_task and item.id not in planned_ids:
             close(item, today, "the tracker no longer shows it as late, due or stuck")
+
+
+def safe_reason(reason: str) -> str:
+    """Claude may explain that a note asked for passwords. Those words don't go into memory."""
+    if asks_for_secrets(reason) or changes_something_sensitive(reason):
+        return "closed by an earlier plan"
+    return reason
 
 
 def close(item: Item, today: date, reason: str) -> None:

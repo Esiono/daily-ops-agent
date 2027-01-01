@@ -30,7 +30,8 @@ SENSITIVE = re.compile(
     r"|cuenta bancaria|transferencia|\bpag(a|ar|ue)\b[^.\n]{0,25}\bfactura",
     re.I,
 )
-HOST = re.compile(r"(@?)((?:[\w-]+\.)+(?:xn--[\w-]+|[^\W\d_]{2,}))")
+# An email address or a website: what comes before the @, if anything, and the name after it.
+HOST = re.compile(r"((?:[\w.+-]*@)?)((?:[\w-]+\.)+(?:xn--[\w-]+|[^\W\d_]{2,}))")
 LINK_TARGET = re.compile(r"://([^\s/?#]*)")
 # "photo.jpg" looks like a website. None of these endings is a real domain ending.
 FILE_TYPES = {"jpg", "jpeg", "png", "gif", "webp", "pdf", "docx", "xlsx", "pptx", "csv", "txt"}
@@ -77,11 +78,11 @@ def outside_places(
         return ours or host.removeprefix("www.") in tools
 
     outside = []
-    for at, name in HOST.findall(text):
+    for mailbox, name in HOST.findall(text):
         host = name.lower()
-        fine = host in domains if at else known(host) or host.rpartition(".")[2] in FILE_TYPES
+        fine = host in domains if mailbox else known(host) or host.rpartition(".")[2] in FILE_TYPES
         if not fine:
-            outside.append(name)
+            outside.append(mailbox + name)
     # What comes after :// must be a known name and nothing else: no port, number or user@.
     for target in LINK_TARGET.findall(text):
         target = target.rstrip(".,;:!)]}>\"'")

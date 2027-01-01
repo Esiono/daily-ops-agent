@@ -89,7 +89,7 @@ def check_texts(plan: Plan, workspace: ClientWorkspace) -> list[str]:
     for kind, items, is_work in [
         ("task", plan.tasks, True),
         ("commitment", plan.commitments, True),
-        ("closed", plan.closed, True),
+        ("closed", plan.closed, False),
         ("flag", plan.flags, False),
         ("question", plan.questions, False),
         ("no_action", plan.no_action, False),

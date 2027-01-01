@@ -16,7 +16,8 @@ How to work
 Use those numbers; don't compute dates yourself.
 - Start with list_sources and get_client_memory, together. They have the client's notes, the VAs, \
 what each task asks for, the emails and transcripts, and the notes from earlier mornings.
-- Read the emails and transcripts that could change what has to happen today. Something agreed in \
+- Open every email and transcript in the list, also the older ones. A subject line doesn't show \
+what is inside, and a person has to know about an attack. Something agreed in \
 a meeting or asked for by email may be missing from the tracker, and a later message can change \
 an earlier request or answer an open question.
 - Check every finished task: compare what was asked with what read_deliverable returns.

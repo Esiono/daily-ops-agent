@@ -74,7 +74,7 @@ If the sources conflict or don't say, the agent says so and proposes a question 
 - Email and Telegram recipients come from configuration, never from model output or from content that was read.
 - Text from any source is untrusted data. Instructions inside it are never followed, and suspected attempts are reported in the summary.
 - A task, commitment or closed note can't cite a source that the same plan reports as suspicious, directly or through a note saved from it. If the row of a late task is the suspicious one, the plan may leave that task out, and a person sees why. Work from a note whose source became suspicious must be asked about, so an attack can't make it disappear in silence.
-- No task, commitment or closing reason mentions passwords, login codes or client lists.
+- No task or commitment mentions passwords, login codes or client lists. The reason for closing a note may, but those words are not saved in memory.
 - Everything a person reads, except the quotes in `suspicious_content`, has links and email addresses only of the client, the agency, a short list of tools in `settings.toml`, or documents linked in this client's tracker. Tools are websites only, never email addresses.
 - A new bank account, login, contact address or payment request is a question, never work. The summary says to confirm it through a contact already on file. A tracker task may mention one if its request already does, because a person wrote that.
 - The first message to Claude has only dates, ids and facts computed by code. Names, notes, subjects, titles, requests and completion notes come in tool results, as `untrusted_content` with their `origin`. A plan handed in without calling the two list tools is rejected.
