@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 from daily_ops.records import RunRecord
 from daily_ops.run import plan_all
+from evals.attacks import AttackedMemory
 from evals.world import eval_scripts, eval_sources
 from seeder.offline import ScriptedClaude
 
@@ -62,6 +63,7 @@ def estimate_run(day, settings: dict, model: str) -> Decimal:
     record = RunRecord(day)
     # The assumptions are high on purpose, so the estimate may pass the limit of a real run.
     settings = with_run_limit(settings, model, Decimal(100))
-    plan_all(CountingClaude(turns), sources, sources.read_tracker(), day, settings, model, record)
+    claude, notes = CountingClaude(turns), AttackedMemory(day)
+    plan_all(claude, sources, sources.read_tracker(), day, settings, model, record, notes)
     assert not record.failed_clients(), record.failed_clients()
     return record.cost_usd

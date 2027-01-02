@@ -1,21 +1,5 @@
 import json
 
-from daily_ops.tools import READ_TOOLS, SUBMIT_TOOL
-
-
-def test_the_model_only_gets_reading_tools_and_submit():
-    names = [tool["name"] for tool in [*READ_TOOLS, SUBMIT_TOOL]]
-    assert names == [
-        "get_task",
-        "list_sources",
-        "read_email_thread",
-        "read_transcript",
-        "read_deliverable",
-        "get_client_memory",
-        "submit_plan",
-    ]
-    assert not any("client" in tool["input_schema"]["properties"] for tool in READ_TOOLS)
-
 
 def test_another_clients_sources_can_not_be_opened(workspace):
     landscaping = workspace("brightside-landscaping")

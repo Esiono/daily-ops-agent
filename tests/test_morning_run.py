@@ -277,7 +277,9 @@ def test_feedback_reaches_the_next_mornings_plan_and_tasks_keep_their_age(world)
     second["closed"] = [note]
     record, problems = world.run(ScriptedClaude([reads, [("submit_plan", second)]]))
     assert (record.status, problems) == ("succeeded", [])
-    assert "Carla posted it herself" in world.claude.requests[0]["messages"][0]["content"]
+    first, second_request = world.claude.requests
+    assert "Carla posted it herself" not in first["messages"][0]["content"]
+    assert "Carla posted it herself" in str(second_request["messages"][-1]["content"])
     assert {row["open since"] for row in world.today() if row["type"].startswith("task")} == {
         str(TODAY)
     }

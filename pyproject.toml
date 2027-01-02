@@ -11,7 +11,7 @@ dependencies = [
     "google-api-python-client>=2,<3",
     "google-auth-httplib2>=0.2,<1",  # lets us set a timeout on Google API calls
     "google-auth-oauthlib>=1,<2",
-    "pydantic>=2,<3",
+    "pydantic>=2.12,<3",
     "requests>=2,<3",  # Telegram; already installed by google-auth-oauthlib
 ]
 
@@ -21,7 +21,7 @@ daily-ops = "daily_ops.cli:main"
 [dependency-groups]
 dev = [
     "boto3[crt]",  # boto3 needs it to use an `aws login` session on a person's computer
-    "moto[dynamodb,ssm]>=5,<6",
+    "moto[dynamodb,s3,ssm]>=5,<6",
     "pre-commit>=4,<5",
     "pytest>=8",
     "ruff>=0.6",

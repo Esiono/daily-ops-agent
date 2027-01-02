@@ -29,6 +29,7 @@ class RunRecord:
     remembered: list[str] = field(default_factory=list)  # clients whose memory has this plan
     warnings: list[str] = field(default_factory=list)
     seconds: float = 0
+    finished_at: str = ""  # UTC, set when a run ends, also when it fails
 
     @property
     def cost_usd(self) -> Decimal:

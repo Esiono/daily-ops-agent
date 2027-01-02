@@ -1,0 +1,70 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 664' role='img' font-family='Archivo, Segoe UI, Helvetica, Arial, sans-serif' aria-label='Claude only proposes. Our code checks, writes and sends.'><defs><marker id='a' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#6b7f95'/></marker></defs>
+<rect width='800' height='664' fill='#ffffff'/>
+<text x='24' y='36' font-size='18' font-weight='700' fill='#12263f'>Claude only proposes. Our code checks, writes and sends.</text>
+<rect x='256' y='60' width='288' height='480' rx='4' fill='#e6edf3'/>
+<text x='272' y='86' font-size='14' font-weight='700' fill='#12263f'>Our code, on AWS Lambda</text>
+<path d='M192 116H272' fill='none' stroke='#6b7f95' stroke-width='1.5' marker-end='url(#a)'/>
+<path d='M192 180H272' fill='none' stroke='#6b7f95' stroke-width='1.5' marker-end='url(#a)'/>
+<path d='M400 178V218' fill='none' stroke='#6b7f95' stroke-width='1.5' marker-end='url(#a)'/>
+<path d='M360 290V332' fill='none' stroke='#6b7f95' stroke-width='1.5' marker-end='url(#a)'/>
+<path d='M440 332V290' fill='none' stroke='#6b7f95' stroke-width='1.5' marker-end='url(#a)'/>
+<path d='M400 404V446' fill='none' stroke='#6b7f95' stroke-width='1.5' marker-end='url(#a)'/>
+<path d='M528 242H608' fill='none' stroke='#6b7f95' stroke-width='1.5' marker-end='url(#a)'/>
+<path d='M608 268H528' fill='none' stroke='#6b7f95' stroke-width='1.5' marker-end='url(#a)'/>
+<path d='M528 482H608' fill='none' stroke='#6b7f95' stroke-width='1.5' marker-end='url(#a)'/>
+<path d='M112 520V572' fill='none' stroke='#6b7f95' stroke-width='1.5' marker-end='url(#a)'/>
+<path d='M192 612H608' fill='none' stroke='#6b7f95' stroke-width='1.5' marker-end='url(#a)'/>
+<path d='M480 540V584H608' fill='none' stroke='#6b7f95' stroke-width='1.5' marker-end='url(#a)'/>
+<path d='M192 482H272' fill='none' stroke='#6b7f95' stroke-width='1.5' marker-end='url(#a)' marker-start="url(#a)"/>
+<rect x='24' y='88' width='168' height='56' rx='4' fill='#ffffff' stroke='#6b7f95' stroke-width='1.25'/>
+<text x='36' y='112' font-size='14' font-weight='700' fill='#12263f'>7:00 every morning</text>
+<text x='36' y='130' font-size='12.5' fill='#4b5d73'>EventBridge Scheduler</text>
+<rect x='24' y='152' width='168' height='56' rx='4' fill='#ffffff' stroke='#6b7f95' stroke-width='1.25'/>
+<text x='36' y='176' font-size='14' font-weight='700' fill='#12263f'>Google account</text>
+<text x='36' y='194' font-size='12.5' fill='#4b5d73'>Gmail, Drive, Sheets</text>
+<rect x='272' y='106' width='256' height='72' rx='4' fill='#ffffff' stroke='#6b7f95' stroke-width='1.25'/>
+<text x='284' y='130' font-size='14' font-weight='700' fill='#12263f'>1. Collect and compute</text>
+<text x='284' y='148' font-size='12.5' fill='#4b5d73'>Tracker, emails, list of files.</text>
+<text x='284' y='164' font-size='12.5' fill='#4b5d73'>Code works out the dates.</text>
+<rect x='272' y='218' width='256' height='72' rx='4' fill='#ffffff' stroke='#6b7f95' stroke-width='1.25'/>
+<text x='284' y='242' font-size='14' font-weight='700' fill='#12263f'>2. Agent loop, one client at a time</text>
+<text x='284' y='260' font-size='12.5' fill='#4b5d73'>Opens the files Claude asks for.</text>
+<text x='284' y='276' font-size='12.5' fill='#4b5d73'>Limits calls, tokens and cost.</text>
+<rect x='272' y='332' width='256' height='72' rx='4' fill='#ffffff' stroke='#6b7f95' stroke-width='1.25'/>
+<text x='284' y='356' font-size='14' font-weight='700' fill='#12263f'>3. Checks</text>
+<text x='284' y='374' font-size='12.5' fill='#4b5d73'>Real sources, nothing skipped.</text>
+<text x='284' y='390' font-size='12.5' fill='#4b5d73'>One repair, then a person.</text>
+<rect x='272' y='446' width='256' height='72' rx='4' fill='#ffffff' stroke='#6b7f95' stroke-width='1.25'/>
+<text x='284' y='470' font-size='14' font-weight='700' fill='#12263f'>4. Delivery</text>
+<text x='284' y='488' font-size='12.5' fill='#4b5d73'>Fixed tabs and recipients.</text>
+<text x='284' y='504' font-size='12.5' fill='#4b5d73'>Each message at most once.</text>
+<rect x='608' y='218' width='168' height='72' rx='4' fill='#d9e8f7' stroke='#1b5c9e' stroke-width='2.5'/>
+<text x='620' y='242' font-size='14' font-weight='700' fill='#12263f'>Claude</text>
+<text x='620' y='260' font-size='12.5' fill='#4b5d73'>Reads and proposes.</text>
+<text x='620' y='276' font-size='12.5' fill='#4b5d73'>Can't write or send.</text>
+<rect x='608' y='446' width='168' height='72' rx='4' fill='#ffffff' stroke='#6b7f95' stroke-width='1.25'/>
+<text x='620' y='470' font-size='14' font-weight='700' fill='#12263f'>What people see</text>
+<text x='620' y='488' font-size='12.5' fill='#4b5d73'>Sheet, email, Telegram</text>
+<text x='620' y='504' font-size='12.5' fill='#4b5d73'>and the public page</text>
+<rect x='24' y='446' width='168' height='72' rx='4' fill='#ffffff' stroke='#6b7f95' stroke-width='1.25'/>
+<text x='36' y='470' font-size='14' font-weight='700' fill='#12263f'>DynamoDB</text>
+<text x='36' y='488' font-size='12.5' fill='#4b5d73'>Run records, lock and</text>
+<text x='36' y='504' font-size='12.5' fill='#4b5d73'>memory of each client</text>
+<rect x='24' y='572' width='168' height='72' rx='4' fill='#ffffff' stroke='#6b7f95' stroke-width='1.25'/>
+<text x='36' y='596' font-size='14' font-weight='700' fill='#12263f'>7:30 check</text>
+<text x='36' y='614' font-size='12.5' fill='#4b5d73'>Has its own schedule.</text>
+<text x='36' y='630' font-size='12.5' fill='#4b5d73'>Did today's run succeed?</text>
+<rect x='608' y='572' width='168' height='72' rx='4' fill='#ffffff' stroke='#6b7f95' stroke-width='1.25'/>
+<text x='620' y='596' font-size='14' font-weight='700' fill='#12263f'>Alerts</text>
+<text x='620' y='614' font-size='12.5' fill='#4b5d73'>Telegram, and email</text>
+<text x='620' y='630' font-size='12.5' fill='#4b5d73'>if a function fails</text>
+<text x='232' y='172' font-size='12.5' fill='#4b5d73' text-anchor='middle'>reads</text>
+<text x='568' y='234' font-size='12.5' fill='#4b5d73' text-anchor='middle'>files</text>
+<text x='568' y='286' font-size='12.5' fill='#4b5d73' text-anchor='middle'>plan</text>
+<text x='352' y='316' font-size='12.5' fill='#4b5d73' text-anchor='end'>plan</text>
+<text x='448' y='316' font-size='12.5' fill='#4b5d73' text-anchor='start'>errors, once</text>
+<text x='410' y='430' font-size='12.5' fill='#4b5d73' text-anchor='start'>valid plan</text>
+<text x='232' y='474' font-size='12.5' fill='#4b5d73' text-anchor='middle'>state</text>
+<text x='552' y='578' font-size='12.5' fill='#4b5d73' text-anchor='middle'>run failed</text>
+<text x='400' y='630' font-size='12.5' fill='#4b5d73' text-anchor='middle'>no successful run today</text>
+</svg>

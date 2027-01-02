@@ -15,7 +15,7 @@ from daily_ops.plan import Plan
 from daily_ops.priority import priorities
 from daily_ops.prompt import NO_TOOL_CALL, SYSTEM, first_message
 from daily_ops.tools import READ_TOOLS, SUBMIT_TOOL, ClientWorkspace
-from daily_ops.validate import validate
+from daily_ops.validate import remove_outside_places, validate
 
 MAX_SUBMISSIONS = 2  # the first plan and one repair
 API_ERROR = "Claude API error"  # starts the reason when the API failed, not Claude's work
@@ -154,10 +154,12 @@ def run_read_tool(call, workspace, settings, result) -> tuple[str, bool]:
 
 def check_plan(data: dict, workspace: ClientWorkspace) -> tuple[Plan | None, list[str]]:
     try:
-        plan = Plan.model_validate(data)
+        # Haiku sometimes adds a field, like "notes". Nobody would read it, so it is dropped.
+        plan = Plan.model_validate(data, extra="ignore")
     except ValidationError as error:
         return None, [
             f"{'.'.join(str(part) for part in item['loc'])}: {item['msg']}"
             for item in error.errors()
         ]
+    remove_outside_places(plan, workspace)
     return plan, validate(plan, workspace)

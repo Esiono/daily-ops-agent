@@ -30,10 +30,10 @@ def test_a_good_plan_is_accepted(workspace, settings, budget):
     result = plan_client(claude, workspace(), settings, budget, "sonnet")
     assert result.status == "ok"
     assert [task.task_id for task in result.plan.tasks] == ["T-301", "T-302", None]
-    assert result.tool_calls == 4
+    assert result.tool_calls == 6
     # Every tool call got exactly one answer, in one message.
     answers = claude.requests[1]["messages"][-1]["content"]
-    assert [a["tool_use_id"] for a in answers] == [f"call-1-{n}" for n in range(4)]
+    assert [a["tool_use_id"] for a in answers] == [f"call-1-{n}" for n in range(6)]
 
 
 def test_an_invalid_plan_gets_one_repair_with_the_exact_errors(workspace, settings, budget):

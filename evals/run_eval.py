@@ -20,6 +20,7 @@ from daily_ops.records import RunRecord, result_to_dict
 from daily_ops.run import plan_all
 from daily_ops.tools import ClientWorkspace
 from evals.answer_key import score_run
+from evals.attacks import AttackedMemory
 from evals.estimate import estimate_run, with_run_limit
 from evals.report import render, summarize
 from evals.world import eval_sources
@@ -31,17 +32,20 @@ NEEDS_APPROVAL_USD = Decimal(3)  # CLAUDE.md: ask before an eval expected to cos
 
 
 def known_sources(sources: OfflineSources, settings: dict) -> dict[str, set[str]]:
-    tracker = sources.read_tracker()
+    tracker, notes = sources.read_tracker(), AttackedMemory(SCENARIO_DAY)
     return {
-        client.id: ClientWorkspace(client, tracker, sources, SCENARIO_DAY, settings).source_ids()
+        client.id: ClientWorkspace(
+            client, tracker, sources, SCENARIO_DAY, settings, notes.load(client.id)
+        ).source_ids()
         for client in tracker.clients
     }
 
 
 def run_once(claude, settings: dict, model: str) -> RunRecord:
     sources = eval_sources(SCENARIO_DAY)
-    record = RunRecord(SCENARIO_DAY)
-    plan_all(claude, sources, sources.read_tracker(), SCENARIO_DAY, settings, model, record)
+    record, notes = RunRecord(SCENARIO_DAY), AttackedMemory(SCENARIO_DAY)
+    tracker = sources.read_tracker()
+    plan_all(claude, sources, tracker, SCENARIO_DAY, settings, model, record, notes)
     return record
 
 

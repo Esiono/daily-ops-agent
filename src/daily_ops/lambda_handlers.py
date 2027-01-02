@@ -8,7 +8,7 @@ import os
 from datetime import date
 from urllib.parse import quote
 
-from daily_ops import telegram
+from daily_ops import live_page, telegram
 from daily_ops.config import load_secrets, load_settings
 from daily_ops.messages import counts, failure_lines
 from daily_ops.records import RunInProgress, RunRecord
@@ -25,15 +25,25 @@ def run_handler(event, context) -> str:
         return "in progress"
     except Exception as error:
         text = f"The run stopped. {type(error).__name__}: {error}"
-        send_alert(today, [text], log_link(context))
+        send_alert(today, [text, *publish_page(today)], log_link(context))
         raise
     lines = [*failure_lines(record, {}), *problems, *unread_sources(record)]
+    lines += publish_page(today)
     print(f"Run for {today}: {record.status}. {counts(record)}, ${record.cost_usd:.4f}")
     for line in lines:
         print(line)
     if lines:
         send_alert(today, [f"The run ended as {record.status}.", *lines], log_link(context))
     return record.status
+
+
+def publish_page(today: date) -> list[str]:
+    """Update the public page, after delivery. A problem here only adds a line to the alert."""
+    try:
+        live_page.publish(record_store(), today)
+        return []
+    except Exception as error:
+        return [f"The live page was not updated. {type(error).__name__}: {error}"]
 
 
 def check_handler(event, context) -> str:

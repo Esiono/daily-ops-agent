@@ -3,6 +3,7 @@
 Only text is built here. Recipients come from configuration, in delivery.py.
 """
 
+from daily_ops.guardrails import changes_something_sensitive, secrets_in
 from daily_ops.priority import PRIORITIES
 from daily_ops.records import RunRecord
 
@@ -40,6 +41,17 @@ def safe_cell(text: str) -> str:
     would send data out as soon as the Sheet opened. A leading apostrophe marks plain text.
     """
     return "'" + text if text.startswith(("=", "+", "-", "@")) else text
+
+
+def how_to_confirm(question) -> str:
+    """A forged email asks for money or access. Answering that email would ask the attacker."""
+    text = f"{question.question} {question.why}"
+    if secrets_in(text) or changes_something_sensitive(text):
+        return (
+            " Confirm it by phone or with another contact you already have on file. An answer from "
+            "the address that asked doesn't count."
+        )
+    return ""
 
 
 def all_items(record: RunRecord, kind: str) -> list[tuple[str, object]]:
@@ -113,7 +125,7 @@ def today_rows(record: RunRecord, names: dict[str, str]) -> list[list[str]]:
             client_id,
             f"Ask {question.ask}: {question.question}",
             sources=", ".join(question.source_ids),
-            **{"why today": question.why},
+            **{"why today": question.why + how_to_confirm(question)},
         )
     for client_id, item in all_items(record, "suspicious_content"):
         add("suspicious text", client_id, item.what_it_asked, sources=item.source_id)
@@ -160,7 +172,9 @@ def email_text(record: RunRecord, names: dict[str, str], sheet_url: str) -> tupl
             age = "" if since == str(record.day) else f", open since {since}"
             lines.append(f"- [{priority}] {task.title} ({task.assignee}{age})")
         lines += [f"- [flag] {f.task_id}: {f.difference}" for f in plan.flags]
-        lines += [f"- [question for {q.ask}] {q.question}" for q in plan.questions]
+        lines += [
+            f"- [question for {q.ask}] {q.question}{how_to_confirm(q)}" for q in plan.questions
+        ]
         lines += [
             f"- [suspicious text, not followed] {s.source_id}: {s.what_it_asked}"
             for s in plan.suspicious_content
