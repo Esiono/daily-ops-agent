@@ -37,11 +37,11 @@ Three parts of the [public page](https://esiono.github.io/daily-ops-agent/) afte
 | ![Telegram messages of December 25 and 26 at 7:01: 5 tasks and 4 flags with the top priorities, then 0 tasks and 3 flags](docs/images/telegram-morning.png) | ![Telegram alert of December 31: today's run never started, check that its schedule is enabled in AWS](docs/images/telegram-alert.png) |
 | Real messages from the first two scheduled mornings | A real alert. I switched the schedule off on purpose to test it |
 
-| Mornings run on schedule | Planted problems found, in tests on sample data | Time per morning | AI cost per morning |
+| Scheduled mornings with every plan delivered | Planted problems found, in tests on sample data | Time per morning | AI cost per morning |
 |---|---|---|---|
-| [6 of 6](docs/build-log/M4.md), December 25 to 30 | [62 of 63](evals/results/README.md) | about 1 minute | about 1 cent |
+| [6 of 7](docs/build-log/M4.md), December 25 to January 1. The schedule was off on December 31 for a test | [62 of 63](evals/results/README.md) | about 1 minute | about 1 cent |
 
-It isn't perfect. On December 27 it missed a client's request, so there is now a check for that case. Real failures are recorded in the [incident log](docs/incidents.md).
+It isn't perfect. On December 27 it missed a client's request, so there is now a check for that case. On January 1 one of five clients got no plan, and the run said so instead of hiding it. Real failures are recorded in the [incident log](docs/incidents.md).
 
 ## Security: why it's safe to let it run
 
