@@ -1,6 +1,6 @@
 # 4. Scheduling it and knowing when it breaks
 
-> The first six scheduled mornings, December 25 to 30, ran on their own and succeeded. The next one, January 1, also ran on its own, but [one of five clients got no plan](../incidents.md) until a retry that evening. All four failure drills have sent their alerts: a disabled Claude key, a removed Google sign-in, a transcript without text and a switched-off schedule. [The build log](../build-log/M4.md) has the current state.
+> The first six scheduled mornings, December 25 to 30, ran on their own and succeeded. The next one, January 1, also ran on its own, but [one of five clients got no plan](../incidents.md) until a retry that evening. January 2, the first morning with the new guardrails, succeeded. All four failure drills have sent their alerts: a disabled Claude key, a removed Google sign-in, a transcript without text and a switched-off schedule. [The build log](../build-log/M4.md) has the current state.
 
 ## Three small functions
 
