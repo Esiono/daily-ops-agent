@@ -10,7 +10,7 @@ Real failures, newest first.
 
 **Fix.** That rejection now says what to do with the note: close it and cite the tracker task, because the tracker has the work now. The fix for the wrong year removes the first step of the chain.
 
-**Tests.** `test_a_note_that_reached_the_tracker_early_is_sent_back_with_the_way_out`. Not yet tried with the real model.
+**Tests.** `test_a_note_that_reached_the_tracker_early_is_sent_back_with_the_way_out`. The same evening we deployed the fix and retried that client on AWS with the real Haiku. It made the same first mistake, the new message told it to close the note, and the second plan passed.
 
 ## 2026-12-31: a task due on January 2, 2027 was saved as due in 2026
 
