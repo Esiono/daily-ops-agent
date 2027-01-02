@@ -2,6 +2,16 @@
 
 Real failures, newest first.
 
+## 2027-01-01: one of five clients got no plan
+
+**Symptom.** The 7:00 run ended as "partial". Four clients got their plans. One got "Claude did not hand in a valid plan", so a person had to review it. The live page shows both rejected plans. The client had one open task, due the next day, so nothing was late.
+
+**Cause.** The wrong year of December 31 had sent that work out two days early, as a task that only our memory knew. On January 1 the tracker had it too, as T-504, due January 2. Claude's first plan said it was due today. The validator answered only that this was not true. Claude removed the task, and with it the only mention of the saved note. The validator wants every note continued or closed, so it rejected the second plan as well, and a plan gets only one repair. The rejected plans aren't saved, so the link between task and note is our reading of the two messages.
+
+**Fix.** That rejection now says what to do with the note: close it and cite the tracker task, because the tracker has the work now. The fix for the wrong year removes the first step of the chain.
+
+**Tests.** `test_a_note_that_reached_the_tracker_early_is_sent_back_with_the_way_out`. Not yet tried with the real model.
+
 ## 2026-12-31: a task due on January 2, 2027 was saved as due in 2026
 
 **Symptom.** On the last day of the year, an invented client asked by email for ads to be live by January 2. The agent gave the work out with the due date 2026-01-02. The date made it look very late, so it came out with high priority. We found it the same evening, by reading the plan. The title had the right day, and the work went out two days early.

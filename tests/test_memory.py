@@ -1,9 +1,11 @@
+from dataclasses import replace
 from datetime import timedelta
 
 import pytest
 from conftest import TODAY
 
 from daily_ops.agent import check_plan
+from daily_ops.facts import compute_facts
 from daily_ops.memory import (
     LocalMemory,
     Memory,
@@ -124,6 +126,28 @@ def test_a_task_that_reaches_the_tracker_keeps_its_age_and_closes_the_note():
     remember_plan(memory, Plan.model_validate(plan), TOMORROW)
     assert memory.find(ALBUM).closed_because == "now in the tracker as T-305"
     assert memory.find("T-305").first_seen == TODAY
+
+
+def test_a_note_that_reached_the_tracker_early_is_sent_back_with_the_way_out(second_day):
+    """2027-01-01: Claude removed the task but forgot its note, and the client got no plan."""
+    workspace = second_day(remembered(rooftop_plan()))
+    row = replace(
+        workspace.facts["T-301"].task,
+        id="T-305",
+        due=TOMORROW + timedelta(days=1),
+        last_update=TOMORROW,
+    )
+    workspace.facts["T-305"] = compute_facts(row, TOMORROW, stuck_after_days=3)
+    plan = rooftop_plan()
+    album = plan["tasks"].pop()
+    early = {**album, "task_id": "T-305", "memory_id": ALBUM, "category": "due_today"}
+    errors = check_plan({**plan, "tasks": [*plan["tasks"], early]}, workspace)[1]
+    assert len(errors) == 1 and f"close '{ALBUM}', citing task:T-305" in errors[0]
+
+    plan["closed"] = [
+        {"memory_id": ALBUM, "reason": "now in the tracker", "source_ids": ["task:T-305"]}
+    ]
+    assert check_plan(plan, workspace)[1] == []
 
 
 @pytest.mark.parametrize(
