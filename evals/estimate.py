@@ -10,8 +10,8 @@ from types import SimpleNamespace
 
 from daily_ops.records import RunRecord
 from daily_ops.run import plan_all
-from seeder.offline import SCRIPTS, OfflineSources, ScriptedClaude
-from seeder.scenario import build_scenario
+from evals.world import eval_scripts, eval_sources
+from seeder.offline import ScriptedClaude
 
 CHARACTERS_PER_TOKEN = 3
 THINKING_TOKENS_PER_REQUEST = 1500  # a guess until the first real run
@@ -45,15 +45,23 @@ class CountingClaude(ScriptedClaude):
         return reply
 
 
+def with_run_limit(settings: dict, model: str, usd: Decimal) -> dict:
+    """The same settings, with another spending limit per run for one model."""
+    changed = {**settings["models"][model], "usd_per_run": str(usd)}
+    return {**settings, "models": {**settings["models"], model: changed}}
+
+
 def estimate_run(day, settings: dict, model: str) -> Decimal:
     """Estimated USD for one run over all clients, with one repair for every client."""
     turns = []
-    for reads, plan in SCRIPTS.values():
+    for reads, plan in eval_scripts(day).values():
         turns += [[read] for read in reads]
         # A first plan with an unknown field is rejected, which costs one more request.
         turns += [[("submit_plan", {**plan(), "invalid": True})], [("submit_plan", plan())]]
-    sources = OfflineSources(build_scenario(day), day)
+    sources = eval_sources(day)
     record = RunRecord(day)
+    # The assumptions are high on purpose, so the estimate may pass the limit of a real run.
+    settings = with_run_limit(settings, model, Decimal(100))
     plan_all(CountingClaude(turns), sources, sources.read_tracker(), day, settings, model, record)
     assert not record.failed_clients(), record.failed_clients()
     return record.cost_usd

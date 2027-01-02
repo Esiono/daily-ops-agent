@@ -1,6 +1,7 @@
 """Deliver a finished run to the Sheet, email and Telegram, each message at most once."""
 
 from daily_ops import telegram
+from daily_ops.config import on_aws
 from daily_ops.google_mcp import GoogleDown, GoogleError, GoogleMCP
 from daily_ops.messages import (
     LOG_COLUMNS,
@@ -117,7 +118,8 @@ def deliver(record: RunRecord, names: dict[str, str], delivery: Delivery, save) 
 def unclear(channel: str) -> str:
     if channel == "sheet":
         return "The Today tab may be out of date; the next run writes it again."
+    where = "DAILY_OPS_STORE=aws " if on_aws() else ""
     return (
         f"The {channel} message may already have been sent. Check, and if it is not there run: "
-        f"uv run daily-ops run --resend {channel}"
+        f"{where}uv run daily-ops run --resend {channel}"
     )

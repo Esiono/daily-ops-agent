@@ -1,7 +1,7 @@
 """One run record per day: what each client got, and what was already delivered.
 
-This is what makes a second run on the same day safe. The record is a JSON file for now;
-M4 stores the same data in DynamoDB.
+This is what makes a second run on the same day safe. On a person's computer the record is a JSON
+file. On AWS the same JSON is stored in DynamoDB (dynamo.py).
 """
 
 import fcntl
@@ -48,6 +48,25 @@ def result_from_dict(data: dict) -> ClientResult:
     return ClientResult(**{**data, "cost_usd": Decimal(data["cost_usd"]), "plan": plan})
 
 
+def record_to_json(record: RunRecord) -> str:
+    results = {key: result_to_dict(value) for key, value in record.results.items()}
+    data = {**vars(record), "day": record.day.isoformat(), "results": results}
+    return json.dumps(data, indent=2, ensure_ascii=False)
+
+
+def record_from_json(text: str) -> RunRecord:
+    data = json.loads(text)
+    results = {key: result_from_dict(value) for key, value in data["results"].items()}
+    return RunRecord(**{**data, "day": date.fromisoformat(data["day"]), "results": results})
+
+
+class RunInProgress(ConfigError):
+    """Another run holds the lock."""
+
+    def __init__(self):
+        super().__init__("Another run is in progress. Wait for it to finish.")
+
+
 class LocalRecords:
     def __init__(self, folder: Path):
         self.folder = folder
@@ -55,18 +74,12 @@ class LocalRecords:
     def load(self, day: date) -> RunRecord:
         """Today's record, or a new one."""
         path = self.folder / f"{day}.json"
-        if not path.exists():
-            return RunRecord(day)
-        data = json.loads(path.read_text(encoding="utf-8"))
-        results = {key: result_from_dict(value) for key, value in data["results"].items()}
-        return RunRecord(**{**data, "day": day, "results": results})
+        return record_from_json(path.read_text("utf-8")) if path.exists() else RunRecord(day)
 
     def save(self, record: RunRecord) -> None:
         """Write a new file, then swap it in, so a crash never leaves half a record."""
-        results = {key: result_to_dict(value) for key, value in record.results.items()}
-        data = {**vars(record), "day": record.day.isoformat(), "results": results}
         new = self.folder / f"{record.day}.json.new"
-        write_private(new, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        write_private(new, record_to_json(record) + "\n")
         new.replace(self.folder / f"{record.day}.json")
 
     @contextmanager
@@ -77,5 +90,5 @@ class LocalRecords:
             try:
                 fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
-                raise ConfigError("Another run is in progress. Wait for it to finish.") from None
+                raise RunInProgress from None
             yield

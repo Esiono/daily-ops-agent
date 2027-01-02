@@ -1,9 +1,11 @@
+from dataclasses import replace
 from datetime import timedelta
 
 import pytest
 from conftest import TODAY
 
 from daily_ops.agent import check_plan
+from daily_ops.facts import compute_facts
 from daily_ops.memory import (
     LocalMemory,
     Memory,
@@ -55,6 +57,19 @@ def test_a_plan_is_remembered_once_however_often_it_is_saved():
     assert once == twice
     assert [item.id for item in once.items] == ["T-301", "T-302", ALBUM]
     assert [item.id for item in once.open_untracked()] == [ALBUM]
+
+
+def test_after_missed_mornings_older_emails_still_have_to_be_covered(workspace, settings):
+    def new_sources(last_planned):
+        memory = Memory(last_planned=last_planned)
+        rooftop = workspace()
+        later = TODAY + timedelta(days=3)
+        args = (rooftop.client, rooftop.sources.read_tracker(), rooftop.sources, later, settings)
+        return ClientWorkspace(*args, memory).new_sources()
+
+    assert remembered(rooftop_plan()).last_planned == TODAY
+    assert new_sources(None) == new_sources(TODAY + timedelta(days=2)) == []
+    assert "email:rooftop-hours" in new_sources(TODAY - timedelta(days=1))
 
 
 def test_the_same_task_worded_differently_is_not_issued_again(second_day):
@@ -113,6 +128,28 @@ def test_a_task_that_reaches_the_tracker_keeps_its_age_and_closes_the_note():
     assert memory.find("T-305").first_seen == TODAY
 
 
+def test_a_note_that_reached_the_tracker_early_is_sent_back_with_the_way_out(second_day):
+    """2027-01-01: Claude removed the task but forgot its note, and the client got no plan."""
+    workspace = second_day(remembered(rooftop_plan()))
+    row = replace(
+        workspace.facts["T-301"].task,
+        id="T-305",
+        due=TOMORROW + timedelta(days=1),
+        last_update=TOMORROW,
+    )
+    workspace.facts["T-305"] = compute_facts(row, TOMORROW, stuck_after_days=3)
+    plan = rooftop_plan()
+    album = plan["tasks"].pop()
+    early = {**album, "task_id": "T-305", "memory_id": ALBUM, "category": "due_today"}
+    errors = check_plan({**plan, "tasks": [*plan["tasks"], early]}, workspace)[1]
+    assert len(errors) == 1 and f"close '{ALBUM}', citing task:T-305" in errors[0]
+
+    plan["closed"] = [
+        {"memory_id": ALBUM, "reason": "now in the tracker", "source_ids": ["task:T-305"]}
+    ]
+    assert check_plan(plan, workspace)[1] == []
+
+
 @pytest.mark.parametrize(
     ("change", "message"),
     [
@@ -151,7 +188,7 @@ def test_old_notes_expire():
     forget_old(memory, TODAY + timedelta(days=30), 30)
     assert len(memory.items) == 3 and len(memory.corrections) == 1
     forget_old(memory, TODAY + timedelta(days=31), 30)
-    assert memory == Memory()
+    assert memory.items == memory.corrections == []
 
 
 def test_a_tracker_task_that_is_no_longer_late_is_closed():

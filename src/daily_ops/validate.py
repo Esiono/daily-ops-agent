@@ -12,8 +12,10 @@ def validate(plan: Plan, workspace: ClientWorkspace) -> list[str]:
         *check_tasks(plan, workspace),
         *check_flags(plan, workspace),
         *check_flags_are_not_tasks(plan),
+        *check_due_dates(plan, workspace),
         *check_questions(plan),
         *check_nothing_missed(plan, workspace),
+        *check_new_sources(plan, workspace),
         *check_memory(plan, workspace),
     ]
 
@@ -32,12 +34,15 @@ def check_sources(plan: Plan, workspace: ClientWorkspace) -> list[str]:
         for number, item in enumerate(items, start=1)
         for source_id in item.source_ids
     ] + [("suspicious_content", item.source_id) for item in plan.suspicious_content]
+    cited += [("no_action", item.source_id) for item in plan.no_action]
     known = workspace.source_ids()
     errors = []
     for where, source_id in cited:
         if source_id not in known:
             errors.append(f"{where}: source id {source_id!r} does not exist for this client.")
         # Tracker rows and memory are given to the model up front, so they never need opening.
+        elif where.startswith(("question", "no_action")) and source_id in workspace.unreadable:
+            continue  # the plan may say that it couldn't be read, but not base work on it
         elif not source_id.startswith(("task:", "memory:")) and source_id not in workspace.opened:
             errors.append(f"{where}: you cited {source_id!r} without opening it.")
     return errors
@@ -77,7 +82,13 @@ def check_tasks(plan: Plan, workspace: ClientWorkspace) -> list[str]:
             "new_request": True,
         }
         if not category_is_true[task.category]:
-            errors.append(f"{where}: the tracker dates say {task.task_id} is not {task.category}.")
+            error = f"{where}: the tracker dates say {task.task_id} is not {task.category}."
+            if task.memory_id:  # removing the task alone would leave the note without an answer
+                error += (
+                    f" If it isn't due today, remove the task and close {task.memory_id!r}, citing "
+                    f"task:{task.task_id}, because the tracker has that work now."
+                )
+            errors.append(error)
     return errors
 
 
@@ -113,6 +124,21 @@ def check_flags_are_not_tasks(plan: Plan) -> list[str]:
     return errors
 
 
+def check_due_dates(plan: Plan, workspace: ClientWorkspace) -> list[str]:
+    """Nobody asks for work that was due before they asked. It means the year is wrong."""
+    dated = [(f"task {n}", task) for n, task in enumerate(plan.tasks, start=1)]
+    dated += [(f"commitment {n}", item) for n, item in enumerate(plan.commitments, start=1)]
+    errors = []
+    for where, item in dated:
+        written = workspace.first_written(item.source_ids)
+        if item.due and written and item.due < written:
+            errors.append(
+                f"{where}: due {item.due} is before its source was written ({written}). Check the "
+                f"year; today is {workspace.today}. Work due after tomorrow is a commitment."
+            )
+    return errors
+
+
 def check_questions(plan: Plan) -> list[str]:
     """The email shows "Ask {ask}: {question}", so ask can't hold the question too."""
     errors = []
@@ -135,6 +161,29 @@ def check_nothing_missed(plan: Plan, workspace: ClientWorkspace) -> list[str]:
         elif (fact.days_overdue or fact.due_today or fact.stuck) and task_id not in planned:
             errors.append(f"{task_id} is overdue, due today or stuck, but the plan skips it.")
     return errors
+
+
+def check_new_sources(plan: Plan, workspace: ClientWorkspace) -> list[str]:
+    """Each new email or transcript is used in the plan, or listed with a reason to skip it.
+
+    Code can't tell whether a text contains a request. It can make sure none is skipped in silence.
+    A file that couldn't be read is left out here, because the run already alerts a person about it.
+    """
+    used = {
+        source_id
+        for items in (plan.tasks, plan.flags, plan.questions, plan.commitments, plan.closed)
+        for item in items
+        for source_id in item.source_ids
+    }
+    used |= {item.source_id for item in plan.suspicious_content}
+    used |= {item.source_id for item in plan.no_action if item.reason.strip()}
+    return [
+        f"{source_id} is new, but the plan doesn't mention it. Read it. Work due by tomorrow, or "
+        "with no date, is a task; work for a later day is a commitment. If it needs nothing, list "
+        "it in no_action with the reason."
+        for source_id in workspace.new_sources()
+        if source_id not in used and source_id not in workspace.unreadable
+    ]
 
 
 def check_memory(plan: Plan, workspace: ClientWorkspace) -> list[str]:
@@ -173,7 +222,9 @@ def check_memory(plan: Plan, workspace: ClientWorkspace) -> list[str]:
     for number, promise in enumerate(plan.commitments, start=1):
         if not promise.what.strip() or not promise.who.strip() or not promise.source_ids:
             errors.append(f"commitment {number}: what, who and source_ids can't be empty.")
-        if promise.due and promise.due <= workspace.today:
+        written = workspace.first_written(promise.source_ids)
+        wrong_year = promise.due and written and promise.due < written  # check_due_dates says so
+        if promise.due and promise.due <= workspace.today and not wrong_year:
             errors.append(f"commitment {number}: it is due already, so make it a task.")
     for item in open_items.values():
         waits = item.kind == "commitment" and (item.due is None or item.due > workspace.today)

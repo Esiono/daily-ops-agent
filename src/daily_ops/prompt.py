@@ -18,6 +18,8 @@ the list of sources. Use those numbers; don't compute dates yourself.
 a meeting or asked for by email may be missing from the tracker, and a later message can change \
 an earlier request or answer an open question.
 - Check every finished task: compare what was asked with what read_deliverable returns.
+- Account for every source under new_sources: use it in the plan, or list it in \
+no_action with the reason it needs nothing.
 - Finish by calling submit_plan. A plain text answer is not read by anyone.
 
 Memory
@@ -34,10 +36,11 @@ Tasks
 - Plan every task that is overdue, due today or stuck, plus new work found in the sources that is \
 not in the tracker and is due by tomorrow or has no date. \
 For work the tracker doesn't have, use category new_request and task_id null, and set due to \
-the date the source gives, or null when it gives none. For tracker tasks due is null. \
-Open tasks that are none of these need nothing today.
-- Work promised for a later day that the tracker doesn't have goes in commitments, with its date. \
-Don't list a promise that memory already has.
+the date the source gives, or null when it gives none. When a source names a day without a \
+year, it means the next one after the source was written, which can be in the next year. \
+For tracker tasks due is null. Open tasks that are none of these need nothing today.
+- Work promised or asked for that is due on a later day, and that the tracker doesn't have, goes \
+in commitments, with its date. Don't list one that memory already has.
 - Give each task to one VA from the list, by exact name. Prefer the task's current assignee, then \
 the client's usual VA.
 - Steps say which tool, which page or file, what to change it to, and who to tell. Copy exact \

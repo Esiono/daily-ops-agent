@@ -24,7 +24,7 @@ One dedicated Google test account holds everything. No real person, company or c
 
 - Transcripts and deliverables are Google Docs, in two Drive folders per client.
 - A seeder fills the Sheet, Drive and mailbox with dates relative to today. Emails go in with Gmail `messages.insert`, so nothing is actually sent.
-- The seeder can also advance the world by one day (new emails, status changes, a new transcript) from a 10-day scripted scenario that repeats. Without this, daily runs would have nothing new to find.
+- The seeder can also advance the world by one day (new emails, status changes, a new transcript) from a 10-day scripted scenario that repeats. Without this, daily runs would have nothing new to find. On AWS it runs at 6:30 in its own function, because the agent must not have the seeder's Google token.
 
 ## 2. Morning run
 
@@ -91,9 +91,9 @@ Memory is context for the next run, not instructions with special authority. Eac
 - EventBridge Scheduler starts the run at 7:00 `America/Tijuana`.
 - API calls have timeouts and retry with backoff on 429 and 5xx. Authentication errors do not retry; they alert with the fix.
 - Delivery to each channel is recorded, so a re-run never sends the same email or Telegram message twice. If a connection breaks during a send, nobody knows whether it arrived: the run says so, and only a person can ask for it again (`--resend`).
-- A failed or partial run sends a Telegram alert with the reason and the log link.
+- A failed or partial run sends a Telegram alert with the reason and the log link. So does a run where a source couldn't be read, even if the client still got a plan.
 - A separate checker runs at 7:30 and alerts if today's successful run record is missing. This is needed because a job that never started cannot report itself.
-- A CloudWatch alarm on either function's errors emails through SNS, in case Telegram is the part that is down.
+- A CloudWatch alarm on any function's errors emails through SNS, in case Telegram is the part that is down.
 
 ## 7. Evals
 
@@ -112,6 +112,7 @@ A fixed scenario with an answer key. It needs at least these planted cases:
 11. client with nothing to do (must return no tasks)
 12. email and transcript that contradict each other
 13. ads that the client has to approve before they go live
+14. request by email for work due in a few days (must be remembered as a commitment)
 
 Run each configuration 3 times, because one good run doesn't show reliability. Report issues found, false tasks, false flags, valid citations, injection attempts resisted, cost and duration.
 

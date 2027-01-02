@@ -12,7 +12,7 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 
-from daily_ops.config import ConfigError, config_dir, write_private
+from daily_ops.config import ConfigError, config_dir, location, on_aws, read_private, write_private
 
 SCOPE_PREFIX = "https://www.googleapis.com/auth/"
 AGENT_SCOPES = [
@@ -48,17 +48,19 @@ def sign_in(token_name: str, scopes: list[str]) -> Path:
 def load_credentials(token_name: str, scopes: list[str], who: str) -> Credentials:
     """Load a saved token, check its scopes are exactly the expected ones, and refresh it."""
     fix = f"Run: uv run daily-ops auth {who}"
-    path = config_dir() / token_name
-    if not path.exists():
-        raise ConfigError(f"{path} does not exist. {fix}")
-    data = json.loads(path.read_text(encoding="utf-8"))
+    if on_aws():
+        fix += " && uv run daily-ops push"  # a person signs in locally, then uploads the token
+    text, where = read_private(token_name), location(token_name)
+    if text is None:
+        raise ConfigError(f"{where} does not exist. {fix}")
+    data = json.loads(text)
     if set(data.get("scopes") or []) != set(scopes):
-        raise ConfigError(f"{path} has different permissions than the {who} needs. {fix}")
+        raise ConfigError(f"{where} has different permissions than the {who} needs. {fix}")
     credentials = Credentials.from_authorized_user_info(data)
     try:
         credentials.refresh(Request())
     except RefreshError as error:  # revoked or expired: trying again can't help
-        raise ConfigError(f"Google rejected the saved sign-in in {path.name}. {fix}") from error
+        raise ConfigError(f"Google rejected the saved sign-in in {token_name}. {fix}") from error
     except TransportError as error:
         raise ConfigError("Could not reach Google to sign in. Check the network.") from error
     return credentials

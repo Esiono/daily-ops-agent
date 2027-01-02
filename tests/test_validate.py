@@ -1,9 +1,16 @@
 import copy
+from datetime import date, timedelta
 
 import pytest
 
 from daily_ops.agent import check_plan
+from daily_ops.config import load_settings
+from daily_ops.plan import Plan
+from daily_ops.tools import ClientWorkspace
+from evals.world import CLOSED_EMAIL, eval_sources, harbor_plan
 from seeder.offline import ROOFTOP_READS, make_plan, rooftop_plan
+
+TODAY = date(2027, 1, 13)
 
 
 @pytest.fixture
@@ -50,6 +57,61 @@ def test_the_good_plan_passes(ready):
 )
 def test_each_rule_catches_its_case(ready, change, message):
     assert any(message in error for error in errors_for(ready, change))
+
+
+def test_a_new_email_cannot_be_skipped_in_silence():
+    """The live run of 2026-12-27 left out a request that was due two days later."""
+    sources = eval_sources(TODAY)
+    tracker = sources.read_tracker()
+    client = next(c for c in tracker.clients if c.id == "blue-harbor-plumbing")
+    harbor = ClientWorkspace(client, tracker, sources, TODAY, load_settings())
+    assert harbor.new_sources() == harbor.list_sources()["new_sources"] == [CLOSED_EMAIL]
+    skipped = {"source_id": CLOSED_EMAIL, "reason": "Only a thank-you note"}
+
+    assert "without opening it" in check_plan(harbor_plan(TODAY), harbor)[1][0]
+    harbor.read_email_thread(CLOSED_EMAIL)
+    assert f"{CLOSED_EMAIL} is new" in check_plan(make_plan(), harbor)[1][0]
+    assert check_plan(make_plan(no_action=[{**skipped, "reason": " "}]), harbor)[1]
+    assert check_plan(make_plan(no_action=[skipped]), harbor)[1] == []
+    assert check_plan(harbor_plan(TODAY), harbor)[1] == []
+
+
+def test_a_new_transcript_that_cannot_be_read_does_not_cost_the_client_its_plan(ready):
+    """The person gets an alert about the file. The other work still has to go out."""
+    call = "transcript:rooftop-call"
+    ready.sources.transcript_text = {}  # what happens after someone empties the document
+    ready.memory.last_planned = TODAY - timedelta(days=7)  # so the call counts as new
+    ready.opened.remove(call)
+    plan = {**rooftop_plan(), "tasks": rooftop_plan()["tasks"][:2]}
+    assert any(f"{call} is new" in error for error in check_plan(plan, ready)[1])
+
+    assert ready.run_tool("read_transcript", {"doc_id": call})[1] is True
+    assert check_plan(plan, ready)[1] == []
+    noted = {**plan, "no_action": [{"source_id": call, "reason": "The file is empty"}]}
+    assert check_plan(noted, ready)[1] == []
+    assert "without opening it" in check_plan(rooftop_plan(), ready)[1][0]  # a task cites it
+
+
+def test_a_due_date_with_the_wrong_year_is_sent_back():
+    """The run of 2026-12-31 saved work due on January 2 as due in January 2026."""
+    sources = eval_sources(TODAY)
+    tracker = sources.read_tracker()
+    client = next(c for c in tracker.clients if c.id == "blue-harbor-plumbing")
+    harbor = ClientWorkspace(client, tracker, sources, TODAY, load_settings())
+    harbor.read_email_thread(CLOSED_EMAIL)
+    good = harbor_plan(TODAY)
+    wrong = {**good["commitments"][0], "due": "2026-01-16"}
+    errors = check_plan({**good, "commitments": [wrong]}, harbor)[1]
+    assert len(errors) == 1 and "Check the year" in errors[0]  # and not "make it a task"
+
+    task = {**rooftop_plan()["tasks"][2], "due": "2026-01-16", "source_ids": [CLOSED_EMAIL]}
+    errors = check_plan(make_plan(tasks=[task]), harbor)[1]
+    assert len(errors) == 1 and "Check the year" in errors[0]
+
+
+def test_a_plan_saved_before_no_action_existed_still_loads():
+    old = {name: [] for name in Plan.model_fields if name != "no_action"}
+    assert Plan.model_validate(old).no_action == []
 
 
 def test_flagged_work_is_not_also_given_out(ready):

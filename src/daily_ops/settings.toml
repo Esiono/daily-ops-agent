@@ -14,7 +14,8 @@ max_tokens = 16000     # per reply, thinking included
 timeout_seconds = 180
 max_retries = 4        # the SDK retries 429, 5xx and connection errors with backoff
 
-# USD per million tokens.
+# USD per million tokens. usd_per_run is the limit that stops a run. It is checked before each
+# request, so a run can pass it by the cost of one request.
 [models.haiku]
 id = "claude-haiku-5-5"
 input = "0.10"
@@ -27,6 +28,7 @@ long_input = "0.50"
 long_output = "2.50"
 long_cache_write = "0.625"
 long_cache_read = "0.05"
+usd_per_run = "0.15"        # over 5 times the estimate for a run where every client needs a repair
 
 [models.sonnet]
 id = "claude-sonnet-5-6"
@@ -34,9 +36,9 @@ input = "2.00"
 output = "10.00"
 cache_write = "2.50"
 cache_read = "0.10"
+usd_per_run = "0.35"        # a normal run costs about 0.15; repairs for every client, about 0.25
 
 [limits]
 tool_calls_per_client = 30
 tokens_per_client = 400000   # input + output, summed over every request, cached tokens included
-usd_per_run = "0.75"
 document_characters = 20000  # longer documents are cut, and the model is told so

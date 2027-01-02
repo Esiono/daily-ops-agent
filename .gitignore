@@ -16,3 +16,4 @@ google_client*.json
 google_token*.json
 secrets.env
 world.json
+build/

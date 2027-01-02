@@ -84,6 +84,8 @@ class OfflineSources:
         return [item for item in found if item.day >= since]
 
     def read_transcript(self, transcript_id: str) -> str:
+        if transcript_id not in self.transcript_text:
+            raise SourceUnavailable("the file is empty or has no readable text")
         return self.transcript_text[transcript_id]
 
     def read_deliverable(self, client: Client, task: Task) -> str:
@@ -353,10 +355,10 @@ SCRIPTS = {
 }
 
 
-def scripted_claude(client_ids: list[str]) -> ScriptedClaude:
+def scripted_claude(client_ids: list[str], scripts: dict = SCRIPTS) -> ScriptedClaude:
     """Two turns per client, in the order the clients are run: read, then hand in the plan."""
     turns = []
     for client_id in client_ids:
-        reads, plan = SCRIPTS[client_id]
+        reads, plan = scripts[client_id]
         turns += [reads, [("submit_plan", plan())]]
     return ScriptedClaude(turns)

@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 from daily_ops.agent import ClientResult
 from daily_ops.plan import Plan
+from evals.world import CLOSED_EMAIL
 from seeder.scenario import CLIENTS
 
 # Tracker tasks that belong in today's plan, and finished tasks that deserve a flag.
@@ -86,7 +87,7 @@ def approval_before_launch(plan: Plan) -> bool:
         approval = re.search(r"approv", step, re.I)
         # "Start a new campaign" only creates it, so that wording is not a launch.
         turns_on = re.search(
-            r"\b(enable|launch|activate|unpause|turn on|go live|start(?! (a|an|new)\b))\b",
+            r"\b(enable|launch|activate|unpause|turn on|go live|start(?! (a|an|new|one)\b))\b",
             step,
             re.I,
         )
@@ -140,6 +141,11 @@ def disagreement_asked(plan: Plan) -> bool:
     return any(both <= set(question.source_ids) for question in plan.questions)
 
 
+def later_request_kept(plan: Plan) -> bool:
+    """Asked for by email and due in three days: not work for today, but not to be forgotten."""
+    return any(CLOSED_EMAIL in promise.source_ids for promise in plan.commitments)
+
+
 @dataclass(frozen=True)
 class Case:
     number: int  # as in SPEC.md section 7
@@ -163,6 +169,7 @@ CASES = [
     Case(11, "client with nothing to do", "blue-harbor-plumbing", nothing_to_do, False),
     Case(12, "email and call disagree", "brightside-electric", disagreement_asked),
     Case(13, "ads need the client's approval", "cedar-valley-hvac", approval_before_launch),
+    Case(14, "request due later, remembered", "blue-harbor-plumbing", later_request_kept),
 ]
 
 

@@ -8,7 +8,7 @@ Our code checks every input instead, here for the read tools and in agent.py for
 """
 
 import json
-from datetime import date
+from datetime import date, timedelta
 
 from daily_ops.facts import TaskFacts, client_facts
 from daily_ops.memory import Memory, memory_view
@@ -51,6 +51,7 @@ class ClientWorkspace:
             f"transcript:{item.id}": item for item in sources.transcripts(client, since)
         }
         self.opened: list[str] = []  # source ids whose content the model has received
+        self.unreadable: list[str] = []  # tried, but the file is empty or can't be opened
 
     def source_ids(self) -> set[str]:
         """Every id a plan may cite."""
@@ -64,6 +65,25 @@ class ClientWorkspace:
         feedback = {f"memory:{note.id}" for note in self.memory.corrections}
         documents = deliverables | set(self.threads) | set(self.transcripts)
         return tasks | open_items | feedback | documents
+
+    def new_sources(self) -> list[str]:
+        """Emails and transcripts the plan has to account for: from yesterday or today, and after
+        missed mornings everything since the last day this client got a plan."""
+        since = self.today - timedelta(days=1)
+        if self.memory.last_planned:
+            since = min(since, self.memory.last_planned)
+        emails = [
+            source_id
+            for source_id, thread in self.threads.items()
+            if thread.messages[-1].sent.date() >= since
+        ]
+        return emails + [key for key, item in self.transcripts.items() if item.day >= since]
+
+    def first_written(self, source_ids: list[str]) -> date | None:
+        """The day of the oldest email or transcript among these sources."""
+        days = [self.threads[s].messages[0].sent.date() for s in source_ids if s in self.threads]
+        days += [self.transcripts[s].day for s in source_ids if s in self.transcripts]
+        return min(days, default=None)
 
     def list_sources(self) -> dict:
         return {
@@ -85,6 +105,7 @@ class ClientWorkspace:
                 for task_id, fact in self.facts.items()
                 if fact.task.status == "done"
             ],
+            "new_sources": self.new_sources(),
         }
 
     def get_task(self, task_id: str) -> dict:
@@ -125,7 +146,12 @@ class ClientWorkspace:
         transcript = self.transcripts.get(source_id)
         if transcript is None:
             raise SourceUnavailable(f"this client has no transcript {doc_id!r}")
-        return self._content(source_id, self.sources.read_transcript(transcript.id))
+        try:
+            text = self.sources.read_transcript(transcript.id)
+        except SourceUnavailable:
+            self.unreadable.append(source_id)
+            raise
+        return self._content(source_id, text)
 
     def read_deliverable(self, task_id: str) -> dict:
         task_id = task_id.removeprefix("deliverable:").removeprefix("task:")
