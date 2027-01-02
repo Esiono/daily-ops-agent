@@ -1,6 +1,6 @@
 [project]
 name = "daily-ops-agent"
-version = "0.1.0"
+version = "1.0.0"
 description = "A morning agent that turns a task tracker, meeting transcripts and client email into clear tasks for virtual assistants."
 readme = "README.md"
 license = "MIT"
