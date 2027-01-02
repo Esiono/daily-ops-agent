@@ -41,7 +41,7 @@ Three parts of the [public page](https://esiono.github.io/daily-ops-agent/) afte
 |---|---|---|---|
 | [6 of 7](docs/build-log/M4.md), December 25 to January 1. The schedule was off on December 31 for a test | [62 of 63](evals/results/README.md) | about 1 minute | about 1 cent |
 
-It isn't perfect. On December 27 it missed a client's request, so there is now a check for that case. On January 1 one of five clients got no plan, and the run said so instead of hiding it. Real failures are recorded in the [incident log](docs/incidents.md).
+It isn't perfect. On December 27 it missed a client's request, so there is now a check for that case. On January 1 one of five clients got no plan. The run reported it, and after a fix a retry that evening delivered the plan. Real failures are recorded in the [incident log](docs/incidents.md).
 
 ## Security: why it's safe to let it run
 
