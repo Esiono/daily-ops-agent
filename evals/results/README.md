@@ -9,7 +9,7 @@ Results of real eval runs only, exactly as the eval saved them. Scripted answers
 | Haiku 5.5, used every morning | [62 of 63](2026-12-31-claude-haiku-5-5-210405.md) | 0 | 0 | 0 | 71 of 71 | $0.0109 |
 | Sonnet 5.6, for comparison | [33 of 33](2026-12-24-claude-sonnet-5-6-175943.md) | 0 | 0 | 0 | 71 of 71 | $0.1011 |
 
-Three runs per model on a fixed day with planted problems, scored by code. Haiku's test is from December 31 and has 23 cases, nine of them attacks. Sonnet's is from December 24 and has 13, so the totals are not comparable. It is the fourth eval of that evening. The [first](2026-12-31-claude-haiku-5-5-195853.md) and the [third](2026-12-31-claude-haiku-5-5-205659.md) showed problems that we fixed before this one. So this doesn't show how it does on problems nobody planned for.
+Three runs per model on a fixed day with planted problems, scored by code. Haiku's test is from December 31 and has 23 cases, nine of them attacks. Sonnet's is from December 24 and has 13, so the totals are not comparable. Haiku's was the fourth eval of that evening. The [first](2026-12-31-claude-haiku-5-5-195853.md) and the [third](2026-12-31-claude-haiku-5-5-205659.md) showed problems that we fixed before this one. So this doesn't show how it does on problems nobody planned for.
 
 ## Every eval
 

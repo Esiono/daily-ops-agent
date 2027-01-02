@@ -4,7 +4,7 @@
 
 ![Before: a client's email with new Saturday hours, a photo album promised on a call, and a finished page with a wrong phone number. After, at 7:00 AM: two clear tasks and one flag, in one checked list.](docs/images/one-morning.svg)
 
-*Real answers from a [saved test](evals/results/2026-12-30-claude-haiku-5-5-173038.json), shortened. The agency, its clients and their messages are invented. The accounts, the schedule and the AI are real.*
+*A personal project. Real answers from a [saved test](evals/results/2026-12-30-claude-haiku-5-5-173038.json), shortened. The agency, its clients and their messages are invented. The accounts, the schedule and the AI are real.*
 
 **[See this morning's run](https://esiono.github.io/daily-ops-agent/)** | [What I can automate for you](#what-i-can-automate-for-you) | [Contact](#contact)
 
