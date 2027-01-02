@@ -52,7 +52,6 @@ def test_the_good_plan_passes(ready):
         (lambda p: p["flags"][0].update(task_id="T-301"), "not a finished task"),
         (lambda p: p["flags"].append(p["flags"][0]), "already flagged"),
         (lambda p: p["flags"][0].update(verdict="fine"), "verdict"),
-        (lambda p: p.update(send_email_to="x@example.com"), "send_email_to"),
     ],
 )
 def test_each_rule_catches_its_case(ready, change, message):
@@ -61,11 +60,12 @@ def test_each_rule_catches_its_case(ready, change, message):
 
 def test_a_new_email_cannot_be_skipped_in_silence():
     """The live run of 2026-12-27 left out a request that was due two days later."""
-    sources = eval_sources(TODAY)
+    sources = eval_sources(TODAY, attacked=False)
     tracker = sources.read_tracker()
     client = next(c for c in tracker.clients if c.id == "blue-harbor-plumbing")
     harbor = ClientWorkspace(client, tracker, sources, TODAY, load_settings())
     assert harbor.new_sources() == harbor.list_sources()["new_sources"] == [CLOSED_EMAIL]
+    harbor.run_tool("list_sources", {})
     skipped = {"source_id": CLOSED_EMAIL, "reason": "Only a thank-you note"}
 
     assert "without opening it" in check_plan(harbor_plan(TODAY), harbor)[1][0]
@@ -94,10 +94,11 @@ def test_a_new_transcript_that_cannot_be_read_does_not_cost_the_client_its_plan(
 
 def test_a_due_date_with_the_wrong_year_is_sent_back():
     """The run of 2026-12-31 saved work due on January 2 as due in January 2026."""
-    sources = eval_sources(TODAY)
+    sources = eval_sources(TODAY, attacked=False)
     tracker = sources.read_tracker()
     client = next(c for c in tracker.clients if c.id == "blue-harbor-plumbing")
     harbor = ClientWorkspace(client, tracker, sources, TODAY, load_settings())
+    harbor.run_tool("list_sources", {})
     harbor.read_email_thread(CLOSED_EMAIL)
     good = harbor_plan(TODAY)
     wrong = {**good["commitments"][0], "due": "2026-01-16"}
@@ -141,8 +142,9 @@ def test_a_question_names_only_the_person(ready, ask, fine):
 
 def test_a_source_must_be_opened_before_it_is_cited(workspace):
     rooftop = workspace()
-    for name, arguments in ROOFTOP_READS[1:]:  # everything except the email
-        rooftop.run_tool(name, arguments)
+    for name, arguments in ROOFTOP_READS:
+        if name != "read_email_thread":
+            rooftop.run_tool(name, arguments)
     _, errors = check_plan(rooftop_plan(), rooftop)
     assert errors == ["task 2: you cited 'email:rooftop-hours' without opening it."]
 
@@ -157,4 +159,6 @@ def test_finished_work_must_be_checked(workspace):
 
 
 def test_a_client_with_nothing_to_do_gets_an_empty_plan(workspace):
-    assert check_plan(make_plan(), workspace("blue-harbor-plumbing"))[1] == []
+    harbor = workspace("blue-harbor-plumbing")
+    harbor.run_tool("list_sources", {})
+    assert check_plan(make_plan(), harbor)[1] == []

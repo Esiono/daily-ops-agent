@@ -38,7 +38,7 @@ class FakeSession:
 
 def client_with(*replies):
     waits = []
-    client = GoogleMCP(credentials=None, sleep=waits.append)
+    client = GoogleMCP(credentials=None, sleep=waits.append, log=lambda *_: None)
     client.session = FakeSession(*replies)
     return client, client.session, waits
 

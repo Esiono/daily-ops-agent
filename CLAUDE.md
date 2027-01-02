@@ -29,7 +29,13 @@ Tests use fakes for Google, Telegram and Claude, so they run offline and cost no
 - an eval run expected to cost more than 3 USD
 - sending to any recipient other than the configured test account and Telegram chat
 
-`.claude/settings.json` has matching `ask` rules for the Terraform commands. They apply on Eduardo's computer. Cloud threads don't read them, and they have no AWS credentials.
+`.claude/settings.json` has matching `ask` rules for the Terraform commands. Cloud threads have no AWS credentials.
+
+# What Claude Code can't do here
+
+`.claude/settings.json` also blocks `.env` files, `~/.config/daily-ops-agent`, `~/.aws` and Terraform state, with deny rules, a hook and the sandbox. Every command that needs them is run by Eduardo in his own terminal: evals with `--go`, `daily-ops` commands that use real accounts, `aws` and Terraform `plan`, `apply` and `destroy`. Give him the exact command, and don't work around the block. Force pushes are blocked too.
+
+While a sandboxed command runs, `git status` can list placeholder files such as `.bashrc`. Name the files in `git add`, never `git add .`.
 
 # Secrets and privacy
 

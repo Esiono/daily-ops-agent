@@ -154,7 +154,7 @@ def test_the_sample_world_stays_readable():
     assert "[" not in text.replace("[{", "").replace("[]", "").replace('["', "")
     assert "(555) 555-0142" in text
     assert page["trace"]["client"] == "Rooftop Roofing"
-    assert page["trace"]["steps"][0] == {"opened": "Email 1", "could_read": True}
+    assert page["trace"]["steps"][2] == {"opened": "Email 1", "could_read": True}
 
 
 def test_the_same_source_keeps_its_name():

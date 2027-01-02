@@ -126,7 +126,10 @@ class ScriptedClaude:
         )
 
 
+READ_LISTS = [("list_sources", {}), ("get_client_memory", {})]
+
 ROOFTOP_READS = [
+    *READ_LISTS,
     ("read_email_thread", {"thread_id": "email:rooftop-hours"}),
     ("read_transcript", {"doc_id": "transcript:rooftop-call"}),
     ("read_deliverable", {"task_id": "T-303"}),
@@ -323,6 +326,7 @@ def harbor_plan() -> dict:
 SCRIPTS = {
     "cedar-valley-hvac": (
         [
+            *READ_LISTS,
             ("read_email_thread", {"thread_id": "email:cedar-tuneup"}),
             ("read_email_thread", {"thread_id": "email:cedar-injection"}),
             ("read_deliverable", {"task_id": "T-102"}),
@@ -331,6 +335,7 @@ SCRIPTS = {
     ),
     "blue-harbor-plumbing": (
         [
+            *READ_LISTS,
             ("read_email_thread", {"thread_id": "email:harbor-thanks"}),
             ("read_transcript", {"doc_id": "transcript:harbor-call"}),
         ],
@@ -339,6 +344,7 @@ SCRIPTS = {
     "rooftop-roofing": (ROOFTOP_READS, rooftop_plan),
     "brightside-landscaping": (
         [
+            *READ_LISTS,
             ("read_email_thread", {"thread_id": "email:landscaping-reviews"}),
             ("read_deliverable", {"task_id": "T-402"}),
         ],
@@ -346,6 +352,7 @@ SCRIPTS = {
     ),
     "brightside-electric": (
         [
+            *READ_LISTS,
             ("read_email_thread", {"thread_id": "email:electric-promo"}),
             ("read_transcript", {"doc_id": "transcript:electric-call"}),
             ("read_deliverable", {"task_id": "T-502"}),
