@@ -82,7 +82,13 @@ def check_tasks(plan: Plan, workspace: ClientWorkspace) -> list[str]:
             "new_request": True,
         }
         if not category_is_true[task.category]:
-            errors.append(f"{where}: the tracker dates say {task.task_id} is not {task.category}.")
+            error = f"{where}: the tracker dates say {task.task_id} is not {task.category}."
+            if task.memory_id:  # removing the task alone would leave the note without an answer
+                error += (
+                    f" If it isn't due today, remove the task and close {task.memory_id!r}, citing "
+                    f"task:{task.task_id}, because the tracker has that work now."
+                )
+            errors.append(error)
     return errors
 
 
